@@ -34,15 +34,48 @@
 - College administrators must be provisioned through a trusted administrative process into `platform_role_assignments`; public registration cannot grant privileged roles.
 - Membership capacity limits are not currently enforced, and club privacy modes beyond public clubs are not surfaced in this MVP UI.
 - Sensitive club and membership decisions are permission-checked and persisted, but audit logging table is scheduled for Milestone 7.
-- P1: Collaboration features (Volunteer Opportunity Board) are in early implementation; database migration, backend APIs, and frontend component created; unit tests pending.
 
-## P1: Collaboration — Volunteer Opportunity Board (in progress)
-- **Database migration**: `V8__volunteer_opportunities.sql` — created `volunteer_opportunities` table with college/club/volunteer scoping, status, role, skills, hours tracking.
-- **Backend**: Created `VolunteerOpportunity` entity, `VolunteerOpportunityRepository`, `VolunteerOpportunityService`, `VolunteerOpportunityController` with `POST /volunteer`, `GET /volunteer/pending/{collegeId}`, `POST /volunteer/{id}/approve`, `POST /volunteer/{id}/reject`, `GET /volunteer/has-applied/{clubId}`.
-- **Frontend**: Created `VolunteerOpportunityBoard` component with opportunity creation form, pending list for admins, and application status checks.
-- **Authorization**: College administrators can create and view pending opportunities; students can check if they've applied; cross-college scoping enforced.
-- **Tests**: Unit tests to be added for service layer.
-- **Documentation**: Updated `docs/implementation-progress.md` with P1 feature status.
+## P1: Collaboration — implemented features
+
+### 1. Volunteer Opportunity Board — completed
+- **Database migration**: `V8__volunteer_opportunities_20261119_221958.sql` creates `volunteer_opportunities` (college and optional club scope, role, skills as JSONB, slots, hours, schedule, status, creator) and `volunteer_applications` (unique volunteer per opportunity, status, message, decision note/audit fields).
+- **Backend**: `com.campusverse.volunteer` with entities, repositories, DTOs, `VolunteerService`, and `VolunteerController`.
+  - `GET /volunteer/capabilities` returns the caller's manageable clubs.
+  - `GET /volunteer/opportunities` lists open college-scoped opportunities with application counts and the caller's application status.
+  - `POST /volunteer/opportunities` is restricted to college administrators (college-wide) or the owning club's officers.
+  - `POST /volunteer/opportunities/{id}/apply`, `DELETE .../apply`, `POST .../close`.
+  - `GET /volunteer/opportunities/{id}/applications` and `POST .../applications/{applicationId}/approve|reject` are manager-only.
+  - `GET /volunteer/applications/me` lists the caller's applications.
+  - Slot capacity is enforced at both application and approval time; applicants are notified of decisions and hosts of new applications; every write is audited.
+- **Frontend**: `VolunteerPage.tsx` with summary cards, manager-only posting form, opportunity cards, inline application form, withdraw, host application review/approval, and "my applications" tracker. Route `/volunteer`, header and dashboard links.
+
+### 2. Task Management — completed
+- **Database migration**: `V9__task_management_20261119_222348.sql` creates `tasks` (college and optional club scope, assignee, status, priority, due/completed timestamps, creator).
+- **Backend**: `com.campusverse.task` with entity, repository, DTOs, `TaskService`, and `TaskController`.
+  - `GET /tasks` returns the caller's assigned tasks by default; college administrators see all college tasks and club officers see their club board.
+  - `GET /tasks/capabilities`, `GET /tasks/assignable-users` (club members, or all active college users for administrators).
+  - `POST /tasks`, `PUT /tasks/{id}`, `POST /tasks/{id}/status`, `POST /tasks/{id}/assign`, `DELETE /tasks/{id}`.
+  - Assignees can move their own tasks through `TODO → IN_PROGRESS → COMPLETED`; officers and administrators can edit, reassign, and delete. Completion timestamps and assignment notifications are automatic; writes are audited.
+- **Frontend**: `TasksPage.tsx` with summary counters, "Assigned to me" and "Team board" scopes, status filters, manager-only create form with assignee picker, inline status changes, lazy assign control, and delete. Route `/tasks`, header and dashboard links.
+
+### Shared collaboration access
+- `com.campusverse.collaboration.service.CollaborationAccessService` centralises active-user/college checks, college-administrator lookup, club-officer permission checks, managed-club discovery, and assignable-user lookup. `CollaborationCapabilitiesDto` powers the permission-aware UI.
+
+### P1 verification
+- Backend `mvn test`: 46 tests run, 0 failures, 1 opt-in skip (`EventRegistrationConcurrencyTest`).
+- New tests: `TaskServiceTest` (4) and `VolunteerServiceTest` (6) cover officer-only creation, assignee completion, unauthorised status changes, assignment notifications, duplicate/full applications, manager-only decisions, approval, and withdrawal.
+- Frontend `npm test`: 23/23 tests passed, including 9 new `collaborationApi` tests.
+- Frontend `npm run lint`: 0 errors, 1 pre-existing fast-refresh warning.
+- Frontend `npm run build`: `tsc -b && vite build` passed.
+- Flyway V8 and V9 applied successfully during a runtime boot; Hibernate `ddl-auto=validate` passed and `GET /api/v1/health` returned `UP`.
+- Live API smoke test as a college administrator: created a college-wide task and completed it; created a volunteer opportunity, applied, approved the application, and confirmed the caller's status became `APPROVED`. Test rows were deleted afterwards.
+
+### Remaining P1 work
+- Cross-club event/project collaboration
+- Discussions and real-time messaging
+- Polls and shared calendar
+- Event feedback
+- Club analytics
 
 ## Milestone 7 — Security, quality, and pilot readiness
 

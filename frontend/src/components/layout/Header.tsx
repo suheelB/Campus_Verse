@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthContext'
-import { Menu, X, LogOut, Bell, Calendar, Users, Megaphone, LayoutDashboard } from 'lucide-react'
+import { Menu, X, LogOut, Bell, Calendar, Users, Megaphone, LayoutDashboard, ClipboardList, HeartHandshake } from 'lucide-react'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { notificationsApi } from '@/services/notificationsApi'
@@ -29,6 +29,8 @@ export function Header() {
     { href: '/clubs', label: 'Discover Clubs', icon: Users },
     { href: '/my-clubs', label: 'My Clubs', icon: Users },
     { href: '/events', label: 'Events', icon: Calendar },
+    { href: '/volunteer', label: 'Volunteer', icon: HeartHandshake },
+    { href: '/tasks', label: 'Tasks', icon: ClipboardList },
     { href: '/announcements', label: 'Announcements', icon: Megaphone },
     { href: '/clubs/manage', label: 'Manage Clubs', icon: Users },
   ]
@@ -51,7 +53,7 @@ export function Header() {
         </Link>
 
         {/* Center nav links */}
-        <div className="hidden md:flex md:items-center md:gap-8">
+        <div className="hidden lg:flex lg:items-center lg:gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -102,7 +104,7 @@ export function Header() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden inline-flex items-center justify-center rounded-full p-2 text-gray-600 hover:bg-gray-100"
+            className="lg:hidden inline-flex items-center justify-center rounded-full p-2 text-gray-600 hover:bg-gray-100"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -115,7 +117,7 @@ export function Header() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div id="mobile-menu" className="md:hidden border-t border-gray-100 px-4 py-6 bg-white">
+        <div id="mobile-menu" className="lg:hidden border-t border-gray-100 px-4 py-6 bg-white">
           <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <Link

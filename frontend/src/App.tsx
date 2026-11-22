@@ -31,6 +31,8 @@ import { AnnouncementsPage } from '@/features/announcements/AnnouncementsPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { EventsPage } from '@/features/events/EventsPage'
 import { EventDetailPage } from '@/features/events/EventDetailPage'
+import { VolunteerPage } from '@/features/volunteer/VolunteerPage'
+import { TasksPage } from '@/features/task/TasksPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -137,6 +139,22 @@ export default function App() {
               element={
                 <PrivateRoute>
                   <EventDetailPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/volunteer"
+              element={
+                <PrivateRoute>
+                  <VolunteerPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/tasks"
+              element={
+                <PrivateRoute>
+                  <TasksPage />
                 </PrivateRoute>
               }
             />
