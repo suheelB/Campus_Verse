@@ -1,3 +1,38 @@
+export type CollaborationStatus = 'INVITED' | 'ACCEPTED' | 'DECLINED' | 'REMOVED'
+export type CollaborationResourceType = 'EVENT' | 'TASK'
+
+export interface CollaborationPartner {
+  collaborationId: string
+  clubId: string
+  clubName: string
+  status: CollaborationStatus
+}
+
+export interface ClubCollaboration {
+  id: string
+  resourceType: CollaborationResourceType
+  resourceId: string
+  resourceTitle: string
+  hostClubId: string
+  hostClubName: string
+  partnerClubId: string
+  partnerClubName: string
+  status: CollaborationStatus
+  message: string | null
+  invitedById: string | null
+  invitedByName: string | null
+  invitedAt: string
+  respondedById: string | null
+  respondedByName: string | null
+  respondedAt: string | null
+  createdAt: string
+}
+
+export interface InvitableClub {
+  id: string
+  name: string
+}
+
 export type VolunteerStatus = 'OPEN' | 'CLOSED' | 'CANCELLED'
 export type VolunteerApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN'
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'COMPLETED'
@@ -66,6 +101,9 @@ export interface TaskItem {
   createdById: string | null
   createdByName: string | null
   createdAt: string
+  partnerClubs: CollaborationPartner[]
+  canManage: boolean
+  hostManager: boolean
 }
 
 export interface AssignableUser {

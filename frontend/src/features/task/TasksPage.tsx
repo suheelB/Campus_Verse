@@ -1,9 +1,9 @@
 import { FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Calendar, CheckCircle2, ClipboardList, Loader2, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Calendar, CheckCircle2, ClipboardList, Handshake, Loader2, Plus, Trash2, UserPlus } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthContext'
 import { apiErrorMessage } from '@/services/api'
-import { tasksApi } from '@/services/collaborationApi'
+import { collaborationApi, tasksApi } from '@/services/collaborationApi'
 import type { TaskItem, TaskPriority, TaskStatus } from '@/types/collaboration'
 
 const PRIORITY_STYLES: Record<TaskPriority, string> = {
@@ -91,12 +91,6 @@ export function TasksPage() {
       assignedToId: assignedToId || undefined,
       dueDate: toIso(form.get('dueDate')),
     })
-  }
-
-  const canManageTask = (task: TaskItem) => {
-    if (!caps) return false
-    if (caps.collegeAdmin) return true
-    return task.clubId != null && managedClubs.some((club) => club.id === task.clubId)
   }
 
   const items = tasks.data ?? []
@@ -254,7 +248,7 @@ export function TasksPage() {
 
       <div className="space-y-4">
         {items.map((task) => {
-          const manager = canManageTask(task)
+          const manager = task.canManage
           const canChange = manager || task.assignedToId === user?.id
           return (
             <article key={task.id} className="card p-5 sm:p-6">
@@ -263,6 +257,11 @@ export function TasksPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`badge ${PRIORITY_STYLES[task.priority]}`}>{task.priority}</span>
                     <span className="badge-primary">{task.clubName || 'College-wide'}</span>
+                    {task.partnerClubs.map((partner) => (
+                      <span key={partner.clubId} className="badge bg-indigo-100 text-indigo-800">
+                        with {partner.clubName}
+                      </span>
+                    ))}
                   </div>
                   <h2 className={`mt-3 text-lg font-semibold ${task.status === 'COMPLETED' ? 'text-gray-400 line-through' : 'text-gray-950'}`}>
                     {task.title}
@@ -298,6 +297,9 @@ export function TasksPage() {
                     <option value="COMPLETED">Completed</option>
                   </select>
                   {manager && <AssignControl task={task} onAssigned={invalidate} />}
+                  {manager && task.clubId && (
+                    <ProjectPartners task={task} hostManager={task.hostManager} />
+                  )}
                   {manager && (
                     <button
                       className="btn-ghost !px-3 !py-1.5 text-xs text-red-700"
@@ -315,6 +317,137 @@ export function TasksPage() {
           )
         })}
       </div>
+    </div>
+  )
+}
+
+function ProjectPartners({ task, hostManager }: { task: TaskItem; hostManager: boolean }) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [partnerClubId, setPartnerClubId] = useState('')
+  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const partners = useQuery({
+    queryKey: ['collaboration-partners', 'TASK', task.id],
+    queryFn: () => collaborationApi.partners('TASK', task.id),
+    enabled: open,
+  })
+  const invitable = useQuery({
+    queryKey: ['collaboration-invitable', 'TASK', task.id],
+    queryFn: () => collaborationApi.invitableClubs('TASK', task.id),
+    enabled: open && hostManager,
+  })
+
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['collaboration-partners', 'TASK', task.id] }),
+      queryClient.invalidateQueries({ queryKey: ['collaboration-invitable', 'TASK', task.id] }),
+      queryClient.invalidateQueries({ queryKey: ['tasks'] }),
+    ])
+  }
+
+  const invite = useMutation({
+    mutationFn: () =>
+      collaborationApi.invite({
+        resourceType: 'TASK',
+        resourceId: task.id,
+        partnerClubId,
+        message: message.trim() || undefined,
+      }),
+    onSuccess: async () => {
+      setPartnerClubId('')
+      setMessage('')
+      setNotice('Invitation sent to the partner club officers.')
+      await refresh()
+    },
+    onError: (error: unknown) => setNotice(apiErrorMessage(error, 'Could not invite that club.')),
+  })
+
+  const revoke = useMutation({
+    mutationFn: (collaborationId: string) => collaborationApi.revoke(collaborationId),
+    onSuccess: async () => {
+      setNotice('Collaboration ended.')
+      await refresh()
+    },
+    onError: (error: unknown) => setNotice(apiErrorMessage(error, 'Could not end the collaboration.')),
+  })
+
+  return (
+    <div className="w-full">
+      <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => setOpen((value) => !value)}>
+        <Handshake className="mr-1 h-3.5 w-3.5" /> Partners ({partners.data?.length ?? 0})
+      </button>
+
+      {open && (
+        <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-900">Cross-club project partners</h3>
+            {partners.isFetching && <Loader2 className="h-4 w-4 animate-spin text-gray-400" />}
+          </div>
+          {notice && <p role="status" className="mt-2 text-sm text-gray-700">{notice}</p>}
+
+          {partners.data?.length === 0 && (
+            <p className="mt-2 text-sm text-gray-500">No partner clubs yet.</p>
+          )}
+          <ul className="mt-2 divide-y divide-gray-200">
+            {partners.data?.map((partner) => (
+              <li key={partner.collaborationId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="text-sm text-gray-800">{partner.clubName}</span>
+                <div className="flex items-center gap-2">
+                  <span className={`badge ${partner.status === 'ACCEPTED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                    {partner.status}
+                  </span>
+                  {hostManager && partner.status !== 'DECLINED' && (
+                    <button
+                      className="btn-ghost !px-2 !py-1 text-xs text-red-700"
+                      disabled={revoke.isPending}
+                      onClick={() => revoke.mutate(partner.collaborationId)}
+                    >
+                      End
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {hostManager && (
+            <div className="mt-4 space-y-2 border-t border-gray-200 pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  className="input max-w-xs"
+                  value={partnerClubId}
+                  onChange={(event) => setPartnerClubId(event.target.value)}
+                  aria-label="Partner club"
+                >
+                  <option value="">Choose a partner club</option>
+                  {invitable.data?.map((club) => (
+                    <option key={club.id} value={club.id}>{club.name}</option>
+                  ))}
+                </select>
+                <input
+                  className="input max-w-sm"
+                  placeholder="Why collaborate? (optional)"
+                  value={message}
+                  maxLength={1000}
+                  onChange={(event) => setMessage(event.target.value)}
+                />
+                <button
+                  className="btn-primary !px-4 !py-1.5 text-xs"
+                  disabled={!partnerClubId || invite.isPending}
+                  onClick={() => invite.mutate()}
+                >
+                  {invite.isPending ? 'Inviting…' : 'Invite club'}
+                </button>
+              </div>
+              {invitable.data?.length === 0 && (
+                <p className="text-xs text-gray-500">Every active club is already invited.</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

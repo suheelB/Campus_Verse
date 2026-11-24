@@ -58,20 +58,31 @@
   - Assignees can move their own tasks through `TODO → IN_PROGRESS → COMPLETED`; officers and administrators can edit, reassign, and delete. Completion timestamps and assignment notifications are automatic; writes are audited.
 - **Frontend**: `TasksPage.tsx` with summary counters, "Assigned to me" and "Team board" scopes, status filters, manager-only create form with assignee picker, inline status changes, lazy assign control, and delete. Route `/tasks`, header and dashboard links.
 
+### 3. Cross-club event and project collaboration — completed
+- **Database migration**: `V10__club_collaboration_20261122_120000.sql` creates `club_collaborations` (college, resource type `EVENT` or `TASK`, resource id, host club, partner club, status, message, inviter/responder audit fields) with a unique index per resource/partner, distinct-club constraint, and college/partner/host indexes.
+- **Backend**: `com.campusverse.collaboration` with entity, repository, DTOs, `ClubCollaborationService`, `CollaborationAccessService`, and `CollaborationController`.
+  - `POST /collaboration/invitations` lets a host-club officer or college administrator invite another active club in the same college to an event they host or a club project; self-invites and duplicate open invitations are rejected.
+  - `GET /collaboration/invitations` lists invitations and accepted partnerships for clubs the caller manages; `POST /collaboration/invitations/{id}/respond` accepts or declines (partner officers only); `DELETE /collaboration/invitations/{id}` revokes (host officers only).
+  - `GET /collaboration/partners` and `GET /collaboration/invitable-clubs` power the resource-level collaboration panel; access is limited to host managers, accepted partner officers, and college administrators.
+  - Accepted partners gain shared management access to the resource: event organizers can coordinate the co-hosted event, and partner officers see shared projects on their task board. Partner officers may only assign their own club members.
+  - Invitations, decisions, and revocations notify the other side's club managers and write audit entries (`COLLABORATION_INVITE`, `COLLABORATION_ACCEPT`, `COLLABORATION_DECLINE`, `COLLABORATION_REVOKE`).
+- **Frontend**: invite/partner/revoke panel on `EventDetailPage.tsx` and `TasksPage.tsx`, plus `CollaborationsPage.tsx` at `/collaborations` with pending invitations, accept/decline actions, and active partnerships. Header and student dashboard links added.
+
 ### Shared collaboration access
 - `com.campusverse.collaboration.service.CollaborationAccessService` centralises active-user/college checks, college-administrator lookup, club-officer permission checks, managed-club discovery, and assignable-user lookup. `CollaborationCapabilitiesDto` powers the permission-aware UI.
+- `ClubCollaborationService.canManage(...)` is the single authorisation path for shared event/task access; `TaskService` and `EventService` delegate to it so host officers, accepted partner officers, and college administrators share the same rules.
 
 ### P1 verification
-- Backend `mvn test`: 46 tests run, 0 failures, 1 opt-in skip (`EventRegistrationConcurrencyTest`).
-- New tests: `TaskServiceTest` (4) and `VolunteerServiceTest` (6) cover officer-only creation, assignee completion, unauthorised status changes, assignment notifications, duplicate/full applications, manager-only decisions, approval, and withdrawal.
-- Frontend `npm test`: 23/23 tests passed, including 9 new `collaborationApi` tests.
+- Backend `mvn test`: 51 tests run, 0 failures, 0 errors, 1 opt-in skip (`EventRegistrationConcurrencyTest`).
+- New tests: `TaskServiceTest` and `VolunteerServiceTest` cover officer-only creation, assignee completion, unauthorised status changes, assignment notifications, duplicate/full applications, manager-only decisions, approval, and withdrawal. `ClubCollaborationServiceTest` (5) covers host-officer invitations and partner notification, self-invite rejection, partner-officer acceptance, non-partner rejection, and shared management access for accepted partners. `EventServiceTest` and `TaskServiceTest` were extended for partner visibility and assignment rules.
+- Frontend `npm test`: 28/28 tests passed (4 files), including 14 `collaborationApi` tests covering invitations, responses, partners, invitable clubs, and revocation.
 - Frontend `npm run lint`: 0 errors, 1 pre-existing fast-refresh warning.
 - Frontend `npm run build`: `tsc -b && vite build` passed.
-- Flyway V8 and V9 applied successfully during a runtime boot; Hibernate `ddl-auto=validate` passed and `GET /api/v1/health` returned `UP`.
+- Flyway V8–V10 applied successfully during a runtime boot; Hibernate `ddl-auto=validate` passed and `GET /api/v1/health` returned `UP`.
+- Frontend `npx tsc --noEmit` and backend `mvn -DskipTests compile` both passed on the collaboration branch.
 - Live API smoke test as a college administrator: created a college-wide task and completed it; created a volunteer opportunity, applied, approved the application, and confirmed the caller's status became `APPROVED`. Test rows were deleted afterwards.
 
 ### Remaining P1 work
-- Cross-club event/project collaboration
 - Discussions and real-time messaging
 - Polls and shared calendar
 - Event feedback

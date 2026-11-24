@@ -51,6 +51,7 @@ class EventServiceTest {
     @Mock UserRepository userRepository;
     @Mock CollegeRepository collegeRepository;
     @Mock NotificationService notificationService;
+    @Mock com.campusverse.collaboration.service.ClubCollaborationService collaborations;
     @Mock JdbcTemplate jdbc;
     @Mock AuditService audit;
 
@@ -79,6 +80,7 @@ class EventServiceTest {
                 userRepository,
                 collegeRepository,
                 notificationService,
+                collaborations,
                 jdbc,
                 audit
         );

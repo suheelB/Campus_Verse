@@ -1,9 +1,11 @@
 package com.campusverse.events.dto;
 
+import com.campusverse.collaboration.dto.CollaborationPartnerDto;
 import com.campusverse.events.domain.Event;
 import com.campusverse.events.domain.EventRegistration;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record EventDto(
@@ -26,5 +28,8 @@ public record EventDto(
         EventRegistration.Status userRegistrationStatus,
         UUID createdBy,
         String createdByName,
-        Instant createdAt
+        Instant createdAt,
+        List<CollaborationPartnerDto> partnerClubs,
+        boolean canManage,
+        boolean hostManager
 ) {}

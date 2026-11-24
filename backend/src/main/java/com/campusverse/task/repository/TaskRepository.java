@@ -35,5 +35,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     Optional<Task> findByIdAndCollege_Id(UUID id, UUID collegeId);
 
+    List<Task> findByIdInAndCollege_Id(java.util.Collection<UUID> ids, UUID collegeId);
+
     long countByCollege_IdAndStatus(UUID collegeId, Task.Status status);
 }

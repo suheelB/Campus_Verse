@@ -17,6 +17,8 @@ export type RegistrationStatus =
 
 export type AttendanceMethod = 'MANUAL' | 'QR';
 
+import type { CollaborationPartner } from './collaboration';
+
 export interface EventDto {
   id: string;
   collegeId: string;
@@ -38,6 +40,9 @@ export interface EventDto {
   createdBy: string;
   createdByName: string;
   createdAt: string;
+  partnerClubs: CollaborationPartner[];
+  canManage: boolean;
+  hostManager: boolean;
 }
 
 export interface EventCreateRequest {

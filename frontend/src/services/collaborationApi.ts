@@ -1,7 +1,11 @@
 import { apiClient } from './api'
 import type {
   AssignableUser,
+  ClubCollaboration,
   CollaborationCapabilities,
+  CollaborationPartner,
+  CollaborationResourceType,
+  InvitableClub,
   CreateTaskPayload,
   CreateVolunteerPayload,
   TaskItem,
@@ -45,6 +49,31 @@ export const volunteerApi = {
       )
       .then((res) => res.data),
   mine: () => apiClient.get<VolunteerApplication[]>('/volunteer/applications/me').then((res) => res.data),
+}
+
+export const collaborationApi = {
+  invitations: () =>
+    apiClient.get<ClubCollaboration[]>('/collaboration/invitations').then((res) => res.data),
+  invite: (data: {
+    resourceType: CollaborationResourceType
+    resourceId: string
+    partnerClubId: string
+    message?: string
+  }) =>
+    apiClient.post<ClubCollaboration>('/collaboration/invitations', data).then((res) => res.data),
+  respond: (id: string, accept: boolean) =>
+    apiClient
+      .post<ClubCollaboration>('/collaboration/invitations/' + id + '/respond', { accept })
+      .then((res) => res.data),
+  revoke: (id: string) => apiClient.delete('/collaboration/invitations/' + id),
+  partners: (resourceType: CollaborationResourceType, resourceId: string) =>
+    apiClient
+      .get<CollaborationPartner[]>('/collaboration/partners', { params: { resourceType, resourceId } })
+      .then((res) => res.data),
+  invitableClubs: (resourceType: CollaborationResourceType, resourceId: string) =>
+    apiClient
+      .get<InvitableClub[]>('/collaboration/invitable-clubs', { params: { resourceType, resourceId } })
+      .then((res) => res.data),
 }
 
 export const tasksApi = {

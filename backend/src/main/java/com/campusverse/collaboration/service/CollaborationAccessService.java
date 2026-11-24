@@ -110,6 +110,51 @@ public class CollaborationAccessService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public boolean isClubManager(Club club, UUID userId, UUID collegeId) {
+        if (club == null || userId == null) {
+            return false;
+        }
+        if (isCollegeAdmin(userId, collegeId)) {
+            return true;
+        }
+        User actor = users.findById(userId).orElse(null);
+        if (actor == null || !actor.getCollegeId().equals(collegeId)
+                || actor.getStatus() != User.Status.ACTIVE) {
+            return false;
+        }
+        return memberships.findByClubAndUser(club, actor)
+                .filter(membership -> membership.getStatus() == Membership.Status.ACTIVE)
+                .filter(this::canManageClub)
+                .isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isClubMember(Club club, User user) {
+        if (club == null || user == null) {
+            return false;
+        }
+        return memberships.findByClubAndUser(club, user)
+                .filter(membership -> membership.getStatus() == Membership.Status.ACTIVE)
+                .isPresent();
+    }
+
+    /**
+     * Active officers of a club, used to notify the right people when another
+     * club invites them to collaborate.
+     */
+    @Transactional(readOnly = true)
+    public List<User> clubManagers(Club club) {
+        return memberships.findByClubAndStatus(club, Membership.Status.ACTIVE).stream()
+                .filter(this::canManageClub)
+                .map(Membership::getUser)
+                .filter(user -> user.getStatus() == User.Status.ACTIVE)
+                .collect(java.util.stream.Collectors.toMap(
+                        User::getId, user -> user, (first, second) -> first))
+                .values().stream()
+                .toList();
+    }
+
     public void requireCollegeAdmin(UUID actorId, UUID collegeId) {
         activeUser(actorId, collegeId);
         if (!isCollegeAdmin(actorId, collegeId)) {

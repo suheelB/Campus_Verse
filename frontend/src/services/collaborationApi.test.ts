@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from './api'
-import { tasksApi, volunteerApi } from './collaborationApi'
+import { collaborationApi, tasksApi, volunteerApi } from './collaborationApi'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -78,5 +78,61 @@ describe('tasksApi', () => {
 
     await tasksApi.assignableUsers('club-1')
     expect(get).toHaveBeenCalledWith('/tasks/assignable-users', { params: { clubId: 'club-1' } })
+  })
+})
+
+describe('collaborationApi', () => {
+  it('lists collaboration invitations', async () => {
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [] } as never)
+
+    await expect(collaborationApi.invitations()).resolves.toEqual([])
+    expect(get).toHaveBeenCalledWith('/collaboration/invitations')
+  })
+
+  it('invites a partner club to an event', async () => {
+    const collaboration = { id: 'col-1', status: 'INVITED' }
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: collaboration } as never)
+
+    await collaborationApi.invite({
+      resourceType: 'EVENT',
+      resourceId: 'event-1',
+      partnerClubId: 'club-2',
+      message: 'Co-host with us',
+    })
+
+    expect(post).toHaveBeenCalledWith('/collaboration/invitations', {
+      resourceType: 'EVENT',
+      resourceId: 'event-1',
+      partnerClubId: 'club-2',
+      message: 'Co-host with us',
+    })
+  })
+
+  it('responds to an invitation', async () => {
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { id: 'col-1', status: 'ACCEPTED' } } as never)
+
+    await collaborationApi.respond('col-1', true)
+    expect(post).toHaveBeenCalledWith('/collaboration/invitations/col-1/respond', { accept: true })
+  })
+
+  it('loads partners and invitable clubs for a resource', async () => {
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [] } as never)
+
+    await collaborationApi.partners('TASK', 'task-1')
+    await collaborationApi.invitableClubs('TASK', 'task-1')
+
+    expect(get).toHaveBeenNthCalledWith(1, '/collaboration/partners', {
+      params: { resourceType: 'TASK', resourceId: 'task-1' },
+    })
+    expect(get).toHaveBeenNthCalledWith(2, '/collaboration/invitable-clubs', {
+      params: { resourceType: 'TASK', resourceId: 'task-1' },
+    })
+  })
+
+  it('revokes a collaboration', async () => {
+    const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: undefined } as never)
+
+    await collaborationApi.revoke('col-1')
+    expect(remove).toHaveBeenCalledWith('/collaboration/invitations/col-1')
   })
 })

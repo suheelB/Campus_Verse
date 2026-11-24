@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthContext'
-import { Menu, X, LogOut, Bell, Calendar, Users, Megaphone, LayoutDashboard, ClipboardList, HeartHandshake } from 'lucide-react'
+import { Menu, X, LogOut, Bell, Calendar, Users, Megaphone, LayoutDashboard, ClipboardList, HeartHandshake, Handshake } from 'lucide-react'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { notificationsApi } from '@/services/notificationsApi'
@@ -31,6 +31,7 @@ export function Header() {
     { href: '/events', label: 'Events', icon: Calendar },
     { href: '/volunteer', label: 'Volunteer', icon: HeartHandshake },
     { href: '/tasks', label: 'Tasks', icon: ClipboardList },
+    { href: '/collaborations', label: 'Collaborate', icon: Handshake },
     { href: '/announcements', label: 'Announcements', icon: Megaphone },
     { href: '/clubs/manage', label: 'Manage Clubs', icon: Users },
   ]

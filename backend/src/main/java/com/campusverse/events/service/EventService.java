@@ -7,6 +7,8 @@ import com.campusverse.clubs.repository.ClubRepository;
 import com.campusverse.clubs.repository.MembershipRepository;
 import com.campusverse.colleges.domain.College;
 import com.campusverse.colleges.repository.CollegeRepository;
+import com.campusverse.collaboration.domain.ClubCollaboration;
+import com.campusverse.collaboration.service.ClubCollaborationService;
 import com.campusverse.events.domain.Event;
 import com.campusverse.events.domain.EventAttendance;
 import com.campusverse.events.domain.EventRegistration;
@@ -42,6 +44,7 @@ public class EventService {
     private final UserRepository userRepository;
     private final CollegeRepository collegeRepository;
     private final NotificationService notificationService;
+    private final ClubCollaborationService collaborations;
     private final JdbcTemplate jdbc;
     private final AuditService audit;
 
@@ -383,7 +386,7 @@ public class EventService {
     public List<EventRegistrationDto> getEventRegistrations(UUID eventId, UUID actorId, UUID collegeId) {
         Event event = eventRepository.findByIdAndCollegeId(eventId, collegeId)
                 .orElseThrow(() -> new EntityNotFoundException("Event not found"));
-        requireOfficerOrAdmin(event.getPrimaryClub(), actorId, collegeId);
+        requireEventManager(event, actorId, collegeId);
 
         return registrationRepository.findByEventIdOrderByWaitlistPositionAscRegisteredAtAsc(eventId).stream()
                 .map(this::toRegistrationDto)
@@ -393,7 +396,7 @@ public class EventService {
     public EventAttendanceDto checkIn(UUID eventId, CheckInRequest request, UUID actorId, UUID collegeId) {
         Event event = eventRepository.findByIdAndCollegeId(eventId, collegeId)
                 .orElseThrow(() -> new EntityNotFoundException("Event not found"));
-        requireOfficerOrAdmin(event.getPrimaryClub(), actorId, collegeId);
+        requireEventManager(event, actorId, collegeId);
         User officer = activeUser(actorId, collegeId);
 
         User attendee;
@@ -460,7 +463,7 @@ public class EventService {
     public List<EventAttendanceDto> getEventAttendance(UUID eventId, UUID actorId, UUID collegeId) {
         Event event = eventRepository.findByIdAndCollegeId(eventId, collegeId)
                 .orElseThrow(() -> new EntityNotFoundException("Event not found"));
-        requireOfficerOrAdmin(event.getPrimaryClub(), actorId, collegeId);
+        requireEventManager(event, actorId, collegeId);
 
         return attendanceRepository.findByEventIdOrderByCheckedInAtDesc(eventId).stream()
                 .map(this::toAttendanceDto)
@@ -471,7 +474,7 @@ public class EventService {
     public AttendanceReportDto getAttendanceReport(UUID eventId, UUID actorId, UUID collegeId) {
         Event event = eventRepository.findByIdAndCollegeId(eventId, collegeId)
                 .orElseThrow(() -> new EntityNotFoundException("Event not found"));
-        requireOfficerOrAdmin(event.getPrimaryClub(), actorId, collegeId);
+        requireEventManager(event, actorId, collegeId);
 
         long attended = attendanceRepository.countByEventId(eventId);
         long registered = registrationRepository.countByEventIdAndStatusIn(
@@ -528,7 +531,10 @@ public class EventService {
                 userStatus,
                 event.getCreatedBy().getId(),
                 event.getCreatedBy().getDisplayName(),
-                event.getCreatedAt()
+                event.getCreatedAt(),
+                collaborations.partners(ClubCollaboration.ResourceType.EVENT, event.getId()),
+                canManageEvent(event, userId, event.getCollege().getId()),
+                isEventHostManager(event, userId)
         );
     }
 
@@ -566,8 +572,22 @@ public class EventService {
     }
 
     private boolean canManageEvent(Event event, UUID actorId, UUID collegeId) {
-        if (actorId == null) return false;
-        if (isCollegeAdmin(actorId, collegeId)) return true;
+        return isEventHostManager(event, actorId) || collaborations.canManage(
+                ClubCollaboration.ResourceType.EVENT, event.getId(), event.getPrimaryClub(), actorId, collegeId);
+    }
+
+    /**
+     * The host club's officers (and administrators) control the event itself;
+     * accepted partners only share registrations, attendance and check-in.
+     */
+    private boolean isEventHostManager(Event event, UUID actorId) {
+        if (actorId == null) {
+            return false;
+        }
+        UUID collegeId = event.getCollege().getId();
+        if (isCollegeAdmin(actorId, collegeId)) {
+            return true;
+        }
         User actor = userRepository.findById(actorId).orElse(null);
         if (actor == null || !actor.getCollegeId().equals(collegeId) || actor.getStatus() != User.Status.ACTIVE) {
             return false;
@@ -577,6 +597,17 @@ public class EventService {
                 .map(m -> m.getRole().getPermissions().contains("MANAGE_MEMBERS")
                         || m.getRole().getPermissions().contains("MANAGE_EVENTS"))
                 .orElse(false);
+    }
+
+    /**
+     * Registrations, attendance and check-in are shared with accepted partner
+     * clubs so co-hosted events can be run together.
+     */
+    private void requireEventManager(Event event, UUID actorId, UUID collegeId) {
+        if (canManageEvent(event, actorId, collegeId)) {
+            return;
+        }
+        throw new AccessDeniedException("Club officer or event organizer permission required");
     }
 
     private void requireOfficerOrAdmin(Club club, UUID actorId, UUID collegeId) {

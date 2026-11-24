@@ -33,6 +33,7 @@ import { EventsPage } from '@/features/events/EventsPage'
 import { EventDetailPage } from '@/features/events/EventDetailPage'
 import { VolunteerPage } from '@/features/volunteer/VolunteerPage'
 import { TasksPage } from '@/features/task/TasksPage'
+import { CollaborationsPage } from '@/features/collaboration/CollaborationsPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -155,6 +156,14 @@ export default function App() {
               element={
                 <PrivateRoute>
                   <TasksPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/collaborations"
+              element={
+                <PrivateRoute>
+                  <CollaborationsPage />
                 </PrivateRoute>
               }
             />

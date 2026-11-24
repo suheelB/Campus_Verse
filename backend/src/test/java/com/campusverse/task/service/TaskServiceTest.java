@@ -1,6 +1,7 @@
 package com.campusverse.task.service;
 
 import com.campusverse.audit.service.AuditService;
+import com.campusverse.collaboration.service.ClubCollaborationService;
 import com.campusverse.collaboration.service.CollaborationAccessService;
 import com.campusverse.identity.domain.User;
 import com.campusverse.notifications.service.NotificationService;
@@ -34,6 +35,7 @@ class TaskServiceTest {
 
     @Mock TaskRepository tasks;
     @Mock CollaborationAccessService access;
+    @Mock ClubCollaborationService collaborations;
     @Mock NotificationService notifications;
     @Mock AuditService audit;
 
@@ -44,7 +46,7 @@ class TaskServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TaskService(tasks, access, notifications, audit);
+        service = new TaskService(tasks, access, collaborations, notifications, audit);
     }
 
     @Test
@@ -83,8 +85,6 @@ class TaskServiceTest {
                 .college(com.campusverse.colleges.domain.College.builder().id(collegeId).build())
                 .assignedTo(owner).status(Task.Status.TODO).priority(Task.Priority.LOW).build();
         when(tasks.findByIdAndCollege_Id(task.getId(), collegeId)).thenReturn(Optional.of(task));
-        doThrow(new AccessDeniedException("Club officer permission required"))
-                .when(access).requireClubManager(null, actorId, collegeId);
 
         assertThrows(AccessDeniedException.class,
                 () -> service.updateStatus(task.getId(), new UpdateTaskStatusRequest(Task.Status.COMPLETED), actorId, collegeId));
