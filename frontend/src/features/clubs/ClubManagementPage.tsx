@@ -1,94 +1,78 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import { Loader2, Users } from 'lucide-react'
+import { ClubApprovalQueue, EventApprovalQueue } from '@/components/approvals/ApprovalQueues'
+import { apiErrorMessage } from '@/services/api'
 import { clubsApi } from '@/services/clubsApi'
-import { eventsApi } from '@/services/eventsApi'
 import { useAuth } from '@/features/auth/AuthContext'
 import type { Membership } from '@/types/club'
 
 export function ClubManagementPage() {
-  const client = useQueryClient()
   const { user } = useAuth()
+  const isCollegeAdmin = !!user?.collegeAdmin
+  const [selectedClubId, setSelectedClubId] = useState('')
   const mine = useQuery({ queryKey: ['my-clubs'], queryFn: clubsApi.myMemberships })
-  const adminRequests = useQuery({
-    queryKey: ['club-approval-requests'],
-    queryFn: clubsApi.pendingApprovals,
+  const directory = useQuery({
+    queryKey: ['clubs', 'officer-tools'],
+    queryFn: () => clubsApi.list({ page: 0, size: 50 }),
+    enabled: isCollegeAdmin,
     retry: false,
-    refetchOnMount: 'always',
-  })
-  const pendingEvents = useQuery({
-    queryKey: ['pending-events'],
-    queryFn: () => eventsApi.list({ status: 'PENDING_APPROVAL', size: 20 }),
-    retry: false,
-    enabled: !!user?.collegeAdmin,
-    refetchOnMount: 'always',
-  })
-  const decideEvent = useMutation({
-    mutationFn: ({ id, approve }: { id: string; approve: boolean }) =>
-      approve ? eventsApi.approve(id) : eventsApi.reject(id, 'Not approved by the college administrator'),
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['pending-events'] }),
-        client.invalidateQueries({ queryKey: ['events-list'] }),
-      ])
-    },
-  })
-  const decideClub = useMutation({
-    mutationFn: ({ id, approve, reason }: { id: string; approve: boolean; reason?: string }) => approve ? clubsApi.approve(id) : clubsApi.reject(id, reason || 'Not approved by the college administrator'),
-    onSuccess: async () => { await Promise.all([client.invalidateQueries({ queryKey: ['club-approval-requests'] }), client.invalidateQueries({ queryKey: ['my-club-requests'] }), client.invalidateQueries({ queryKey: ['clubs'] })]) },
   })
 
   if (mine.isLoading) return <div className="flex min-h-60 items-center justify-center text-gray-500"><Loader2 className="mr-2 h-5 w-5 animate-spin" />Loading club tools…</div>
   if (mine.isError) return <p role="alert" className="text-red-700">Couldn’t load your club memberships.</p>
   const officerClubs = (mine.data || []).filter((membership) => membership.status === 'ACTIVE' && membership.roleName.toLowerCase().includes('officer'))
+  const manageableClubs = (directory.data?.content || []).filter((club) => club.status === 'ACTIVE')
+  const selectedAdminClub = manageableClubs.find((club) => club.id === (selectedClubId || manageableClubs[0]?.id))
+  const extraAdminClub = selectedAdminClub && !officerClubs.some((membership) => membership.clubId === selectedAdminClub.id)
+    ? selectedAdminClub
+    : undefined
+  const hasOfficerPanels = officerClubs.length > 0 || !!extraAdminClub
 
   return <div className="mx-auto max-w-6xl space-y-10">
     <header><p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Club tools</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Manage clubs</h1><p className="mt-2 text-gray-600">Review applications and manage members for clubs where you’re an officer.</p></header>
 
     <section>
-      <div className="mb-4"><h2 className="text-xl font-semibold">College approval queue</h2><p className="mt-1 text-sm text-gray-600">Club requests stay private to administrators until approval.</p></div>
-      {adminRequests.isLoading && <p className="text-sm text-gray-500">Loading approval queue…</p>}
-      {adminRequests.data && (adminRequests.data.length === 0 ? <div className="card p-6 text-sm text-gray-600">No club requests need review.</div> : <div className="grid gap-4 md:grid-cols-2">
-        {adminRequests.data.map((club) => <article key={club.id} className="card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">{club.categoryName || 'Uncategorized'}</p><h3 className="mt-2 text-lg font-semibold">{club.name}</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">{club.description}</p>
-          <div className="mt-4 flex gap-2"><button className="btn-primary" disabled={decideClub.isPending} onClick={() => decideClub.mutate({ id: club.id, approve: true })}>Approve</button><button className="btn-outline" disabled={decideClub.isPending} onClick={() => { const reason = window.prompt('Reason for rejection?'); if (reason !== null) decideClub.mutate({ id: club.id, approve: false, reason }) }}>Reject</button></div>
-        </article>)}
-      </div>)}
-      {adminRequests.isError && <p className="mt-2 text-sm text-gray-500">Administrator approval tools are only available to authorized college administrators.</p>}
-      {decideClub.isError && <p role="alert" className="mt-3 text-sm text-red-700">The decision could not be saved.</p>}
+      <div className="mb-4"><h2 className="text-xl font-semibold">College approval queue</h2><p className="mt-1 text-sm text-gray-600">Club and event requests stay private until a college administrator approves them.</p></div>
+      {user?.collegeAdmin ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ClubApprovalQueue />
+          <EventApprovalQueue />
+        </div>
+      ) : (
+        <div className="card p-6 text-sm text-gray-600">Administrator approval tools are only available to authorized college administrators.</div>
+      )}
     </section>
 
     <section>
-      <div className="mb-4"><h2 className="text-xl font-semibold">Event proposals</h2><p className="mt-1 text-sm text-gray-600">Officer proposals stay unpublished until a college administrator approves them.</p></div>
-      {adminRequests.isError && <p className="text-sm text-gray-500">Event approval is limited to college administrators.</p>}
-      {pendingEvents.isLoading && <p className="text-sm text-gray-500">Loading event proposals…</p>}
-      {pendingEvents.data && (pendingEvents.data.content.length === 0 ? <div className="card p-6 text-sm text-gray-600">No events are waiting for approval.</div> : <div className="grid gap-4 md:grid-cols-2">
-        {pendingEvents.data.content.map((event) => <article key={event.id} className="card p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">{event.clubName}</p>
-          <h3 className="mt-2 text-lg font-semibold">{event.title}</h3>
-          <p className="mt-2 text-sm leading-6 text-gray-600">{event.description}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button className="btn-primary" disabled={decideEvent.isPending} onClick={() => decideEvent.mutate({ id: event.id, approve: true })}>Approve event</button>
-            <button className="btn-outline" disabled={decideEvent.isPending} onClick={() => decideEvent.mutate({ id: event.id, approve: false })}>Reject</button>
-            <Link className="text-sm font-semibold text-primary-700 hover:underline" to={`/events/${event.id}`}>Review details</Link>
-          </div>
-        </article>)}
-      </div>)}
-      {decideEvent.isError && <p role="alert" className="mt-3 text-sm text-red-700">The event decision could not be saved.</p>}
-    </section>
-
-    <section>
-      <h2 className="mb-4 text-xl font-semibold">Officer dashboards</h2>
-      {officerClubs.length === 0 ? <div className="card flex items-center gap-4 p-6 text-sm text-gray-600"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100"><Users className="h-5 w-5" /></span>You don’t have officer access to a club yet. Officers can review applications and manage member roles here.</div> : <div className="space-y-6">{officerClubs.map((membership) => <OfficerPanel key={membership.clubId} clubId={membership.clubId} clubName={membership.clubName} />)}</div>}
+      <div className="mb-4"><h2 className="text-xl font-semibold">Officer dashboards</h2><p className="mt-1 text-sm text-gray-600">Review membership applications and manage member roles for a club.</p></div>
+      {isCollegeAdmin && (
+        <div className="card mb-6 p-5">
+          {directory.isLoading && <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" />Loading clubs…</p>}
+          {directory.isError && <p role="alert" className="text-sm text-red-700">Couldn’t load the club directory.</p>}
+          {directory.isSuccess && manageableClubs.length === 0 && <p className="text-sm text-gray-600">No active clubs are available for officer tools yet.</p>}
+          {manageableClubs.length > 0 && (
+            <>
+              <label htmlFor="officer-club" className="label">Open a club’s officer tools</label>
+              <select id="officer-club" className="input mt-2 max-w-md" value={selectedAdminClub?.id || ''} onChange={(event) => setSelectedClubId(event.target.value)}>
+                {manageableClubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
+              </select>
+              <p className="mt-2 text-xs text-gray-500">College administrators can open any club’s member tools without being an officer.</p>
+            </>
+          )}
+        </div>
+      )}
+      {hasOfficerPanels ? <div className="space-y-6">{officerClubs.map((membership) => <OfficerPanel key={membership.clubId} clubId={membership.clubId} clubName={membership.clubName} />)}{extraAdminClub && <OfficerPanel key={extraAdminClub.id} clubId={extraAdminClub.id} clubName={extraAdminClub.name} />}</div> : !isCollegeAdmin && <div className="card flex items-center gap-4 p-6 text-sm text-gray-600"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100"><Users className="h-5 w-5" /></span>You don’t have officer access to a club yet. Officers can review applications and manage member roles here.</div>}
     </section>
   </div>
 }
 
 function OfficerPanel({ clubId, clubName }: { clubId: string; clubName: string }) {
+  const { user } = useAuth()
   const client = useQueryClient()
   const requests = useQuery({ queryKey: ['membership-requests', clubId], queryFn: () => clubsApi.membershipRequests(clubId), retry: false, refetchOnMount: 'always' })
   const members = useQuery({ queryKey: ['club-members', clubId], queryFn: () => clubsApi.members(clubId), retry: false, refetchOnMount: 'always' })
-  const roles = useQuery({ queryKey: ['club-roles', clubId], queryFn: () => clubsApi.roles(clubId), retry: false })
+  const roles = useQuery({ queryKey: ['club-roles', clubId], queryFn: () => clubsApi.roles(clubId), retry: false, refetchOnMount: 'always' })
   const decide = useMutation({
     mutationFn: ({ id, approve }: { id: string; approve: boolean }) => clubsApi.decideMembership(id, approve),
     onSuccess: async () => { await Promise.all([client.invalidateQueries({ queryKey: ['membership-requests', clubId] }), client.invalidateQueries({ queryKey: ['club-members', clubId] }), client.invalidateQueries({ queryKey: ['my-clubs'] })]) },
@@ -108,9 +92,13 @@ function OfficerPanel({ clubId, clubName }: { clubId: string; clubName: string }
         {requests.data?.length === 0 && <p className="mt-3 text-sm text-gray-500">No applications waiting.</p>}
         <ul className="mt-3 divide-y divide-gray-100">{requests.data?.map((request) => <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
           <div><p className="font-medium">{request.displayName}</p><p className="text-xs text-gray-500">Applied {new Date(request.appliedAt).toLocaleDateString()}</p></div>
-          <div className="flex gap-2"><button className="btn-primary !px-3 !py-1.5" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: true })}>Approve</button><button className="btn-outline !px-3 !py-1.5" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: false })}>Reject</button></div>
+          {request.userId === user?.id ? (
+            <p className="max-w-44 text-right text-xs font-medium text-gray-500">Your application — another administrator must decide it.</p>
+          ) : (
+            <div className="flex gap-2"><button className="btn-primary !px-3 !py-1.5" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: true })}>Approve</button><button className="btn-outline !px-3 !py-1.5" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: false })}>Reject</button></div>
+          )}
         </li>)}</ul>
-        {decide.isError && <p role="alert" className="mt-2 text-sm text-red-700">Decision failed. Refresh and try again.</p>}
+        {decide.isError && <p role="alert" className="mt-2 text-sm text-red-700">{apiErrorMessage(decide.error, 'Decision failed. Refresh and try again.')}</p>}
       </div>
       <div>
         <h4 className="font-semibold">Members {members.data ? `(${members.data.length})` : ''}</h4>

@@ -34,11 +34,20 @@ import { EventDetailPage } from '@/features/events/EventDetailPage'
 import { VolunteerPage } from '@/features/volunteer/VolunteerPage'
 import { TasksPage } from '@/features/task/TasksPage'
 import { CollaborationsPage } from '@/features/collaboration/CollaborationsPage'
+import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   return user ? <>{children}</> : <Navigate to="/login" replace />
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
+  if (!user) return <Navigate to="/login" replace />
+  if (!user.collegeAdmin) return <Navigate to="/dashboard" replace />
+  return <>{children}</>
 }
 
 function PublicRoute({ children }: { children: React.ReactNode }) {
@@ -165,6 +174,14 @@ export default function App() {
                 <PrivateRoute>
                   <CollaborationsPage />
                 </PrivateRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboardPage />
+                </AdminRoute>
               }
             />
             <Route

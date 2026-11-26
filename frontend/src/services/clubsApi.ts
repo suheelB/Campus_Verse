@@ -2,7 +2,7 @@ import { apiClient } from './api'
 import type { Club, ClubCategory, ClubPage, ClubRole, Membership } from '@/types/club'
 
 export const clubsApi = {
-  list: (params: { search?: string; category?: string; page?: number }) =>
+  list: (params: { search?: string; category?: string; page?: number; size?: number }) =>
     apiClient.get<ClubPage>('/clubs', { params }).then((res) => res.data),
   categories: () => apiClient.get<ClubCategory[]>('/clubs/categories').then((res) => res.data),
   get: (id: string) => apiClient.get<Club>('/clubs/' + id).then((res) => res.data),

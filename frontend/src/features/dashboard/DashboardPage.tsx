@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowRight, Calendar, CheckCircle2, ClipboardList, Compass, HeartHandshake, Loader2, Megaphone, Plus, ShieldAlert, Users } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Calendar, CheckCircle2, ClipboardList, Compass, HeartHandshake, Loader2, Megaphone, Pencil, ShieldAlert, ShieldCheck, Users } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthContext'
 import { clubsApi } from '@/services/clubsApi'
 import { announcementsApi } from '@/services/announcementsApi'
@@ -25,25 +26,27 @@ export function DashboardPage() {
   const announcementItems = announcements.data?.content || []
   const pendingAcks = announcementItems.filter((a) => a.requiresAcknowledgement && !a.acknowledged)
 
-  return <div className="mx-auto max-w-7xl space-y-8">
+  return <div className="mx-auto max-w-7xl space-y-6">
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div><p className="text-sm font-semibold uppercase tracking-wider text-primary-700">CampusVerse</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Welcome back, {user?.displayName || 'Student'}</h1><p className="mt-2 text-gray-600">Your clubs, notices, and applications, all in one place.</p></div>
-      <div className="flex flex-wrap gap-2">
-        <Link to="/profile" className="btn-outline gap-2"><Users className="h-4 w-4" />Edit profile</Link>
-        <Link to="/events" className="btn-outline gap-2"><Calendar className="h-4 w-4" />Events</Link>
-        <Link to="/announcements" className="btn-outline gap-2"><Megaphone className="h-4 w-4" />Notices</Link>
-        <Link to="/clubs" className="btn-primary gap-2"><Plus className="h-4 w-4" />Find a club</Link>
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">CampusVerse</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">Welcome back, {user?.displayName || 'Student'}</h1>
+        <p className="mt-2 text-gray-600">Your clubs, notices, and applications, all in one place.</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Link to="/profile" className="btn-ghost gap-2 !px-4 !py-2 text-sm"><Pencil className="h-4 w-4" />Edit profile</Link>
+        <Link to="/clubs" className="btn-primary gap-2 !px-5 !py-2 text-sm"><Compass className="h-4 w-4" />Find a club</Link>
       </div>
     </header>
 
     {(memberships.isError || requests.isError) && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Couldn’t load your club dashboard. Refresh to try again.</div>}
     {(memberships.isLoading || requests.isLoading) && <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" />Loading your activity…</div>}
 
-    <section className="grid gap-4 sm:grid-cols-4" aria-label="Club summary">
-      <Summary label="Joined clubs" count={active.length} detail="Active memberships" />
-      <Summary label="Applications" count={pendingMemberships.length} detail="Waiting for a decision" />
-      <Summary label="Club requests" count={pendingClubs.length} detail="Awaiting college approval" />
-      <Summary label="Action notices" count={pendingAcks.length} detail="Require your acknowledgement" />
+    <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Club summary">
+      <Summary icon={Users} label="Joined clubs" count={active.length} detail="Active memberships" />
+      <Summary icon={ClipboardList} label="Applications" count={pendingMemberships.length} detail="Waiting for a decision" />
+      <Summary icon={ShieldAlert} label="Club requests" count={pendingClubs.length} detail="Awaiting college approval" />
+      <Summary icon={Megaphone} label="Action notices" count={pendingAcks.length} detail="Require your acknowledgement" />
     </section>
 
     {/* Announcements Section */}
@@ -105,13 +108,24 @@ export function DashboardPage() {
         {active.length === 0 && !memberships.isLoading ? <div className="rounded-xl border border-dashed border-gray-300 px-6 py-10 text-center"><Users className="mx-auto h-8 w-8 text-gray-400" /><p className="mt-3 font-medium">No memberships yet</p><p className="mt-1 text-sm text-gray-500">Discover a club that matches your interests.</p><Link to="/clubs" className="btn-outline mt-4">Explore clubs</Link></div> : <ul className="divide-y divide-gray-100">{active.slice(0, 5).map((item) => <li key={item.id} className="flex items-center justify-between gap-4 py-4"><div><Link className="font-medium hover:text-primary-700" to={`/clubs/${item.clubId}`}>{item.clubName}</Link><p className="mt-1 text-sm text-gray-500">{item.roleName}</p></div><ArrowRight className="h-4 w-4 text-gray-400" /></li>)}</ul>}
       </div>
       <div className="space-y-6">
-        <div className="card p-6"><h2 className="text-lg font-semibold">Quick links</h2><div className="mt-4 grid gap-3"><Link to="/events" className="btn-outline justify-start gap-3"><Calendar className="h-4 w-4" />Campus events</Link><Link to="/volunteer" className="btn-outline justify-start gap-3"><HeartHandshake className="h-4 w-4" />Volunteer board</Link><Link to="/tasks" className="btn-outline justify-start gap-3"><ClipboardList className="h-4 w-4" />Task board</Link><Link to="/announcements" className="btn-outline justify-start gap-3"><Megaphone className="h-4 w-4" />Campus announcements</Link><Link to="/clubs" className="btn-outline justify-start gap-3"><Compass className="h-4 w-4" />Discover clubs</Link><Link to="/my-clubs" className="btn-outline justify-start gap-3"><Users className="h-4 w-4" />Applications & memberships</Link><Link to="/clubs/manage" className="btn-outline justify-start gap-3"><ArrowRight className="h-4 w-4" />Club management</Link></div></div>
+        <div className="card p-6"><h2 className="text-lg font-semibold">Quick links</h2><div className="mt-4 grid gap-2 sm:grid-cols-2"><Link to="/events" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><Calendar className="h-4 w-4" />Campus events</Link><Link to="/volunteer" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><HeartHandshake className="h-4 w-4" />Volunteer board</Link><Link to="/tasks" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><ClipboardList className="h-4 w-4" />Task board</Link><Link to="/announcements" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><Megaphone className="h-4 w-4" />Announcements</Link><Link to="/clubs" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><Compass className="h-4 w-4" />Discover clubs</Link><Link to="/my-clubs" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><Users className="h-4 w-4" />My memberships</Link><Link to="/clubs/manage" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><ShieldAlert className="h-4 w-4" />Club management</Link>{user?.collegeAdmin && <Link to="/admin" className="btn-outline justify-start gap-2 !px-4 !py-2 text-sm"><ShieldCheck className="h-4 w-4" />Admin dashboard</Link>}</div></div>
         <div className="rounded-xl bg-primary-900 p-6 text-white"><p className="text-sm font-semibold text-primary-200">Make it yours</p><h2 className="mt-2 text-xl font-semibold">Have an idea for a club?</h2><p className="mt-2 text-sm leading-6 text-primary-100">Send a request to your college. Once approved, your club is listed for students.</p><Link to="/clubs" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline">Request a club <ArrowRight className="h-4 w-4" /></Link></div>
       </div>
     </section>
   </div>
 }
 
-function Summary({ label, count, detail }: { label: string; count: number; detail: string }) {
-  return <article className="card p-5"><p className="text-sm font-medium text-gray-600">{label}</p><p className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{count}</p><p className="mt-1 text-sm text-gray-500">{detail}</p></article>
+function Summary({ icon: Icon, label, count, detail }: { icon: LucideIcon; label: string; count: number; detail: string }) {
+  return (
+    <article className="card flex items-start gap-3 p-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-gray-600">{label}</p>
+        <p className="mt-1 text-2xl font-bold leading-none tracking-tight text-gray-950">{count}</p>
+        <p className="mt-1.5 text-xs leading-4 text-gray-500">{detail}</p>
+      </div>
+    </article>
+  )
 }
