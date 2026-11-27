@@ -38,6 +38,7 @@ export interface Membership {
   displayName: string
   roleName: string
   roleId: string | null
+  canManageMembers: boolean
   status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'LEFT' | 'REVOKED' | 'INVITED'
   appliedAt: string
   rejectionReason: string | null

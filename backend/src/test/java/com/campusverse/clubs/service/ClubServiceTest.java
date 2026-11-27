@@ -19,9 +19,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -128,5 +130,26 @@ class ClubServiceTest {
 
         service.leave(clubId, userId, collegeId);
         org.junit.jupiter.api.Assertions.assertEquals(Membership.Status.LEFT, membership.getStatus());
+    }
+
+    @Test
+    void membershipCapabilityComesFromRolePermissionsNotRoleName() {
+        UUID collegeId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        User user = User.builder().id(userId).collegeId(collegeId).status(User.Status.ACTIVE)
+                .displayName("Alex Rivera").build();
+        Club club = Club.builder().id(UUID.randomUUID()).name("Robotics Society")
+                .college(College.builder().id(collegeId).build()).status(Club.Status.ACTIVE).build();
+        ClubRole president = ClubRole.builder().id(UUID.randomUUID()).name("PRESIDENT")
+                .displayName("President").permissions("[\"MANAGE_MEMBERS\"]").build();
+        Membership membership = Membership.builder().club(club).user(user).role(president)
+                .status(Membership.Status.ACTIVE).build();
+
+        when(users.findById(userId)).thenReturn(Optional.of(user));
+        when(memberships.findByUserOrderByAppliedAtDesc(user)).thenReturn(List.of(membership));
+
+        var result = service.myMemberships(userId, collegeId);
+
+        assertTrue(result.get(0).isCanManageMembers());
     }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -82,6 +82,8 @@ export function Header() {
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const navRef = useRef<HTMLDivElement>(null)
   const accountRef = useRef<HTMLDivElement>(null)
+  const accountMenuRef = useRef<HTMLDivElement>(null)
+  const accountFocusEdge = useRef<'first' | 'last' | null>(null)
 
   const unreadQuery = useQuery({
     queryKey: ['notifications-unread-count'],
@@ -98,13 +100,25 @@ export function Header() {
   }, [location.pathname])
 
   useEffect(() => {
+    if (openMenu !== 'account' || !accountFocusEdge.current) return
+    const edge = accountFocusEdge.current
+    accountFocusEdge.current = null
+    focusMenuEdge(accountMenuRef.current, edge)
+  }, [openMenu])
+
+  useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node
       if (navRef.current?.contains(target) || accountRef.current?.contains(target)) return
       setOpenMenu(null)
     }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenMenu(null)
+      if (event.key !== 'Escape') return
+      const trigger = document.querySelector<HTMLElement>(
+        '[aria-haspopup="menu"][aria-expanded="true"]',
+      )
+      setOpenMenu(null)
+      trigger?.focus()
     }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -221,6 +235,17 @@ export function Header() {
                 <button
                   type="button"
                   onClick={() => toggleMenu('account')}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+                    event.preventDefault()
+                    const edge = event.key === 'ArrowDown' ? 'first' : 'last'
+                    if (openMenu !== 'account') {
+                      accountFocusEdge.current = edge
+                      toggleMenu('account')
+                    } else {
+                      focusMenuEdge(accountMenuRef.current, edge)
+                    }
+                  }}
                   className="flex items-center gap-1.5 rounded-full p-1 pr-2 transition-colors hover:bg-gray-100"
                   aria-haspopup="menu"
                   aria-expanded={openMenu === 'account'}
@@ -238,7 +263,9 @@ export function Header() {
 
                 {openMenu === 'account' && (
                   <div
+                    ref={accountMenuRef}
                     role="menu"
+                    onKeyDown={handleMenuKeyDown}
                     className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl shadow-gray-900/5"
                   >
                     <div className="mb-1 border-b border-gray-100 px-3 py-2.5">
@@ -401,16 +428,45 @@ function NavDropdown({
   active: boolean
   onToggle: () => void
 }) {
+  const menuRef = useRef<HTMLDivElement>(null)
+  const focusEdge = useRef<'first' | 'last' | null>(null)
+
+  useEffect(() => {
+    if (!open || !focusEdge.current) return
+    const edge = focusEdge.current
+    focusEdge.current = null
+    focusMenuEdge(menuRef.current, edge)
+  }, [open])
+
   return (
     <div className="relative">
-      <button type="button" onClick={onToggle} className={navLinkClasses(active)} aria-haspopup="menu" aria-expanded={open}>
+      <button
+        type="button"
+        onClick={onToggle}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+          event.preventDefault()
+          const edge = event.key === 'ArrowDown' ? 'first' : 'last'
+          if (!open) {
+            focusEdge.current = edge
+            onToggle()
+          } else {
+            focusMenuEdge(menuRef.current, edge)
+          }
+        }}
+        className={navLinkClasses(active)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
         {group.label}
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
         <div
+          ref={menuRef}
           role="menu"
+          onKeyDown={handleMenuKeyDown}
           aria-label={group.label}
           className="absolute left-0 top-full z-50 mt-2 w-60 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl shadow-gray-900/5"
         >
@@ -455,6 +511,38 @@ function AccountLink({
       ) : null}
     </Link>
   )
+}
+
+function menuItemElements(container: HTMLElement | null) {
+  return Array.from(container?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+}
+
+function focusMenuEdge(container: HTMLElement | null, edge: 'first' | 'last') {
+  const items = menuItemElements(container)
+  const target = edge === 'first' ? items[0] : items[items.length - 1]
+  target?.focus()
+}
+
+function handleMenuKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+  const items = menuItemElements(event.currentTarget)
+  if (items.length === 0) return
+  event.preventDefault()
+
+  const current = items.indexOf(document.activeElement as HTMLElement)
+  if (event.key === 'Home') {
+    items[0].focus()
+    return
+  }
+  if (event.key === 'End') {
+    items[items.length - 1].focus()
+    return
+  }
+  if (event.key === 'ArrowDown') {
+    items[current < 0 ? 0 : (current + 1) % items.length].focus()
+    return
+  }
+  items[current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length].focus()
 }
 
 function MobileLink({

@@ -14,35 +14,91 @@
  * limitations under the License.
  */
 
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
-import { HealthPage } from '@/features/health/HealthPage'
 import { LandingPage } from '@/features/auth/LandingPage'
-import { LoginPage } from '@/features/auth/LoginPage'
-import { RegisterPage } from '@/features/auth/RegisterPage'
-import { DashboardPage } from '@/features/dashboard/DashboardPage'
-import { ProfilePage } from '@/features/profile/ProfilePage'
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext'
-import { ClubsPage } from '@/features/clubs/ClubsPage'
-import { ClubDetailPage } from '@/features/clubs/ClubDetailPage'
-import { MyClubsPage } from '@/features/clubs/MyClubsPage'
-import { ClubManagementPage } from '@/features/clubs/ClubManagementPage'
-import { AnnouncementsPage } from '@/features/announcements/AnnouncementsPage'
-import { NotificationsPage } from '@/features/notifications/NotificationsPage'
-import { EventsPage } from '@/features/events/EventsPage'
-import { EventDetailPage } from '@/features/events/EventDetailPage'
-import { VolunteerPage } from '@/features/volunteer/VolunteerPage'
-import { TasksPage } from '@/features/task/TasksPage'
-import { CollaborationsPage } from '@/features/collaboration/CollaborationsPage'
-import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage'
 
-function PrivateRoute({ children }: { children: React.ReactNode }) {
+const HealthPage = lazy(() =>
+  import('@/features/health/HealthPage').then((module) => ({ default: module.HealthPage })),
+)
+const LoginPage = lazy(() =>
+  import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })),
+)
+const RegisterPage = lazy(() =>
+  import('@/features/auth/RegisterPage').then((module) => ({ default: module.RegisterPage })),
+)
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((module) => ({ default: module.DashboardPage })),
+)
+const ProfilePage = lazy(() =>
+  import('@/features/profile/ProfilePage').then((module) => ({ default: module.ProfilePage })),
+)
+const ClubsPage = lazy(() =>
+  import('@/features/clubs/ClubsPage').then((module) => ({ default: module.ClubsPage })),
+)
+const ClubDetailPage = lazy(() =>
+  import('@/features/clubs/ClubDetailPage').then((module) => ({ default: module.ClubDetailPage })),
+)
+const MyClubsPage = lazy(() =>
+  import('@/features/clubs/MyClubsPage').then((module) => ({ default: module.MyClubsPage })),
+)
+const ClubManagementPage = lazy(() =>
+  import('@/features/clubs/ClubManagementPage').then((module) => ({
+    default: module.ClubManagementPage,
+  })),
+)
+const AnnouncementsPage = lazy(() =>
+  import('@/features/announcements/AnnouncementsPage').then((module) => ({
+    default: module.AnnouncementsPage,
+  })),
+)
+const NotificationsPage = lazy(() =>
+  import('@/features/notifications/NotificationsPage').then((module) => ({
+    default: module.NotificationsPage,
+  })),
+)
+const EventsPage = lazy(() =>
+  import('@/features/events/EventsPage').then((module) => ({ default: module.EventsPage })),
+)
+const EventDetailPage = lazy(() =>
+  import('@/features/events/EventDetailPage').then((module) => ({
+    default: module.EventDetailPage,
+  })),
+)
+const VolunteerPage = lazy(() =>
+  import('@/features/volunteer/VolunteerPage').then((module) => ({ default: module.VolunteerPage })),
+)
+const TasksPage = lazy(() =>
+  import('@/features/task/TasksPage').then((module) => ({ default: module.TasksPage })),
+)
+const CollaborationsPage = lazy(() =>
+  import('@/features/collaboration/CollaborationsPage').then((module) => ({
+    default: module.CollaborationsPage,
+  })),
+)
+const AdminDashboardPage = lazy(() =>
+  import('@/features/admin/AdminDashboardPage').then((module) => ({
+    default: module.AdminDashboardPage,
+  })),
+)
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center text-sm text-gray-500">
+      Loading…
+    </div>
+  )
+}
+
+function PrivateRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   return user ? <>{children}</> : <Navigate to="/login" replace />
 }
 
-function AdminRoute({ children }: { children: React.ReactNode }) {
+function AdminRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   if (!user) return <Navigate to="/login" replace />
@@ -50,7 +106,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function PublicRoute({ children }: { children: React.ReactNode }) {
+function PublicRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>
   return user ? <Navigate to="/dashboard" replace /> : <>{children}</>
@@ -62,146 +118,148 @@ export default function App() {
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 w-full">
-          <Routes>
-            <Route path="/health" element={<HealthPage />} />
-            <Route
-              path="/"
-              element={
-                <PublicRoute>
-                  <LandingPage />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/login"
-              element={
-                <PublicRoute>
-                  <LoginPage />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PublicRoute>
-                  <RegisterPage />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <PrivateRoute>
-                  <DashboardPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <PrivateRoute>
-                  <ProfilePage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/clubs"
-              element={
-                <PrivateRoute>
-                  <ClubsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/clubs/manage"
-              element={
-                <PrivateRoute>
-                  <ClubManagementPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/my-clubs"
-              element={
-                <PrivateRoute>
-                  <MyClubsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/clubs/:id"
-              element={
-                <PrivateRoute>
-                  <ClubDetailPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/events"
-              element={
-                <PrivateRoute>
-                  <EventsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/events/:id"
-              element={
-                <PrivateRoute>
-                  <EventDetailPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/volunteer"
-              element={
-                <PrivateRoute>
-                  <VolunteerPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/tasks"
-              element={
-                <PrivateRoute>
-                  <TasksPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/collaborations"
-              element={
-                <PrivateRoute>
-                  <CollaborationsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <AdminRoute>
-                  <AdminDashboardPage />
-                </AdminRoute>
-              }
-            />
-            <Route
-              path="/announcements"
-              element={
-                <PrivateRoute>
-                  <AnnouncementsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <PrivateRoute>
-                  <NotificationsPage />
-                </PrivateRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/health" element={<HealthPage />} />
+              <Route
+                path="/"
+                element={
+                  <PublicRoute>
+                    <LandingPage />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/login"
+                element={
+                  <PublicRoute>
+                    <LoginPage />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <PublicRoute>
+                    <RegisterPage />
+                  </PublicRoute>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <PrivateRoute>
+                    <DashboardPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <PrivateRoute>
+                    <ProfilePage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/clubs"
+                element={
+                  <PrivateRoute>
+                    <ClubsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/clubs/manage"
+                element={
+                  <PrivateRoute>
+                    <ClubManagementPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/my-clubs"
+                element={
+                  <PrivateRoute>
+                    <MyClubsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/clubs/:id"
+                element={
+                  <PrivateRoute>
+                    <ClubDetailPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/events"
+                element={
+                  <PrivateRoute>
+                    <EventsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/events/:id"
+                element={
+                  <PrivateRoute>
+                    <EventDetailPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/volunteer"
+                element={
+                  <PrivateRoute>
+                    <VolunteerPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/tasks"
+                element={
+                  <PrivateRoute>
+                    <TasksPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/collaborations"
+                element={
+                  <PrivateRoute>
+                    <CollaborationsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminDashboardPage />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/announcements"
+                element={
+                  <PrivateRoute>
+                    <AnnouncementsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <PrivateRoute>
+                    <NotificationsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
     </AuthProvider>

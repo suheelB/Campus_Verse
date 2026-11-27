@@ -190,6 +190,17 @@ campusverse/
 
 All endpoints except health and authentication require a bearer token. See `docs/api-contracts.md` for access rules.
 
+## Administration
+- `/admin` is the college-administrator dashboard. It shows club and event approval queues, summary counts, and the college-scoped audit trail with action/entity filters and pagination.
+- `/clubs/manage` hosts the same shared approval queues for administrators and, for club officers, their membership and role tools.
+- College administrators can open any active club's officer tools through a searchable club picker; they do not need a club membership.
+- `MembershipDto.canManageMembers` is derived from the role's `MANAGE_MEMBERS` permission, so custom officer role names still receive officer tools.
+- Event proposals are paginated 10 per page in both approval surfaces.
+- Grant the administrator role only through trusted provisioning after the account exists:
+  ```bash
+  node scripts/grant-college-admin.mjs admin@demo.edu
+  ```
+
 ## Announcements, events, attendance, and notifications
 - `/api/v1/announcements`, `/api/v1/events`, `/api/v1/notifications` - Feed, lifecycle, registration, waitlist, check-in, turnout reporting, and in-app notifications.
 - `/api/v1/admin/audit-logs` - College-scoped audit trail for college/platform administrators (supports `action`, `entityType`, and `entityId` filters).
@@ -224,13 +235,24 @@ npm run build
 ```
 
 ### E2E (Playwright)
-The end-to-end suite needs the Docker backend, PostgreSQL, and a Vite dev server
-on port 5174:
+The journey uses the Docker backend and PostgreSQL, and it shells out to
+`docker compose exec postgres` for administrator provisioning and database
+assertions. It can run against the production frontend container:
+```bash
+docker compose up -d --build
+cd frontend
+npx playwright install chromium
+E2E_BASE_URL=http://localhost:5173 E2E_NO_WEBSERVER=1 npx playwright test
+```
+Or against a Vite dev server on port 5174 with the backend and PostgreSQL
+running:
 ```bash
 cd frontend
 npm run dev -- --port 5174
 npm run test:e2e
 ```
+GitHub Actions runs the Docker variant in the `e2e` job after the backend and
+frontend checks pass; that job also builds both Compose images.
 
 ## Development Guidelines
 

@@ -88,6 +88,29 @@
 - Event feedback
 - Club analytics
 
+## P1: Administration and officer tools — completed
+
+### Implemented in this work
+- Added the administrator-only `/admin` route with summary tiles, shared club/event approval queues, and a college-scoped audit trail with action/entity filters and pagination. Non-administrators are redirected to `/dashboard`; the backend continues to enforce every privileged endpoint.
+- Extracted the approval queues into shared `ClubApprovalQueue`/`EventApprovalQueue` components and shared TanStack Query hooks. Both `/admin` and `/clubs/manage` render the same implementation and use the same cache keys.
+- Paginated event proposals at 10 per page. The queue badge and administrator summary both read `totalElements`, and the queue shows the visible range plus Previous/Next controls, so proposals beyond the first page remain reachable.
+- Added a debounced club search to the administrator officer-tools picker on `/clubs/manage`. Administrators can search the full club directory (the directory endpoint caps each page at 50) and open any active club's membership tools.
+- Added `MembershipDto.canManageMembers`, derived from the role's `MANAGE_MEMBERS` permission. The officer-tools UI uses that capability instead of matching the role display name, so custom roles such as President still receive officer tools.
+- Prevented invalid self-decisions in the UI: an administrator's own pending membership row explains that another administrator must decide it, rather than offering Approve/Reject actions that the backend rejects.
+- Replaced the browser `window.prompt` rejection flow with an accessible in-app dialog (`role="dialog"`, `aria-modal`, labelled title/description, Escape and backdrop dismissal, optional reason, inline server error).
+- Cleared the TanStack Query cache when the signed-in identity changes, preventing a shared device from briefly rendering the previous account's clubs, notifications, or administrator data.
+- Code-split the feature page routes with `React.lazy`/`Suspense` (the landing page stays in the entry bundle). The production entry bundle fell from about 558 kB (Vite warning) to 301 kB and all feature pages are emitted as separate chunks.
+- Added ArrowUp/ArrowDown/Home/End keyboard navigation and focus return on Escape to the desktop navigation and account menus.
+- Added the Playwright MVP journey to GitHub Actions. The `e2e` job builds both Compose images, starts the stack, waits for backend/frontend health, and runs the Docker-based journey with Playwright failure artifacts.
+
+### Verification
+- Frontend `npm run lint`: 0 errors, 1 pre-existing fast-refresh warning in `AuthContext.tsx`.
+- Frontend `npm test`: 32/32 tests passed across 6 files. New `RejectDialog` tests cover reason trimming/submission, Escape dismissal, and the pending/error state.
+- Frontend `npm run build`: `tsc -b && vite build` passed with no chunk-size warning; largest entry chunk 301.04 kB.
+- Backend `mvn -B test`: 52 tests run, 0 failures, 0 errors, 1 opt-in skip; `BUILD SUCCESS`. `ClubServiceTest` includes a new capability test using a custom `PRESIDENT` role with `MANAGE_MEMBERS`.
+- Playwright MVP journey: 1/1 passed (19.0s) against the final rebuilt Compose stack at `http://localhost:5173`, including the officer capability path and shared approval queues. The GitHub Actions `e2e` job runs the same Docker-based journey.
+- Keyboard menu behavior verified in the browser: ArrowDown opens the Clubs menu and focuses its first item; Escape closes it and returns focus to the trigger.
+
 ## Milestone 7 — Security, quality, and pilot readiness
 
 ### Implemented in this work

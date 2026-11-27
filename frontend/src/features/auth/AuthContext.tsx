@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/services/api'
 import type { AuthResponse, UserDto, ApiResponse } from '@/types/auth'
 
@@ -22,9 +23,22 @@ interface RegisterData {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<UserDto | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const previousUserId = useRef<string | null>(null)
+  const userId = user?.id ?? null
+
+  // Cached server data belongs to whichever account fetched it. Clear it when
+  // the signed-in identity changes so a shared device never shows the previous
+  // user's clubs, notifications, or administrator data.
+  useEffect(() => {
+    if (previousUserId.current && previousUserId.current !== userId) {
+      queryClient.clear()
+    }
+    previousUserId.current = userId
+  }, [queryClient, userId])
 
   const checkAuth = async () => {
     const storedToken = localStorage.getItem('token')

@@ -248,9 +248,12 @@ public class ClubService {
     }
 
     private MembershipDto membershipDto(Membership m) {
+        boolean canManageMembers = m.getRole() != null && m.getRole().getPermissions() != null
+                && m.getRole().getPermissions().contains("MANAGE_MEMBERS");
         return new MembershipDto(m.getId(), m.getClub().getId(), m.getClub().getName(), m.getUser().getId(),
                 m.getUser().getDisplayName(), m.getRole() == null ? "Member" : m.getRole().getDisplayName(),
-                m.getRole() == null ? null : m.getRole().getId(), m.getStatus().name(), m.getAppliedAt(), m.getRejectionReason());
+                m.getRole() == null ? null : m.getRole().getId(), m.getStatus().name(), m.getAppliedAt(),
+                m.getRejectionReason(), canManageMembers);
     }
 
     private ClubRole saveRole(Club club, String name, String displayName, String permissions, boolean isDefault) {

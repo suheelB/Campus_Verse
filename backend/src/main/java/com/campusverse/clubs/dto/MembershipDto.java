@@ -18,4 +18,5 @@ public class MembershipDto {
     private String status;
     private Instant appliedAt;
     private String rejectionReason;
+    private boolean canManageMembers;
 }
