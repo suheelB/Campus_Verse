@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +36,14 @@ public class EventController {
             Pageable pageable) {
         Pageable bounded = PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 50));
         return eventService.listEvents(user.getCollegeId(), clubId, status, search, upcoming, user.getUserId(), bounded);
+    }
+
+    @GetMapping("/calendar")
+    public List<CalendarEventDto> calendar(
+            @RequestParam Instant from,
+            @RequestParam Instant to,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        return eventService.calendar(user.getCollegeId(), user.getUserId(), from, to);
     }
 
     @GetMapping("/{id}")

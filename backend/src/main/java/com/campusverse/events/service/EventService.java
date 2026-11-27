@@ -83,6 +83,50 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
+    public List<CalendarEventDto> calendar(UUID collegeId, UUID userId, Instant from, Instant to) {
+        if (from == null || to == null || !to.isAfter(from)) {
+            throw new IllegalArgumentException("A valid calendar range is required");
+        }
+        User viewer = activeUser(userId, collegeId);
+        Map<UUID, Event> found = new LinkedHashMap<>();
+        if (isCollegeAdmin(userId, collegeId)) {
+            eventRepository.findCalendarAll(collegeId, Event.Status.PUBLISHED, from, to)
+                    .forEach(event -> found.put(event.getId(), event));
+        } else {
+            List<UUID> clubIds = membershipRepository.findByUserAndStatus(viewer, Membership.Status.ACTIVE)
+                    .stream()
+                    .map(Membership::getClub)
+                    .filter(club -> club.getStatus() == Club.Status.ACTIVE)
+                    .map(Club::getId)
+                    .distinct()
+                    .toList();
+            if (!clubIds.isEmpty()) {
+                eventRepository.findCalendarForClubs(collegeId, Event.Status.PUBLISHED, clubIds, from, to)
+                        .forEach(event -> found.put(event.getId(), event));
+            }
+            eventRepository.findCalendarForRegistrations(collegeId, Event.Status.PUBLISHED, userId,
+                            List.of(EventRegistration.Status.REGISTERED, EventRegistration.Status.ATTENDED),
+                            from, to)
+                    .forEach(event -> found.putIfAbsent(event.getId(), event));
+        }
+        return found.values().stream()
+                .sorted(Comparator.comparing(Event::getStartsAt))
+                .map(event -> new CalendarEventDto(
+                        event.getId(),
+                        event.getTitle(),
+                        event.getPrimaryClub().getId(),
+                        event.getPrimaryClub().getName(),
+                        event.getVenue(),
+                        event.getStartsAt(),
+                        event.getEndsAt(),
+                        event.getStatus(),
+                        registrationRepository.findByEventIdAndUserId(event.getId(), userId)
+                                .map(EventRegistration::getStatus)
+                                .orElse(null)))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public EventDto getEvent(UUID eventId, UUID collegeId, UUID userId) {
         Event event = eventRepository.findByIdAndCollegeId(eventId, collegeId)
                 .orElseThrow(() -> new EntityNotFoundException("Event not found"));

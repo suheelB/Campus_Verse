@@ -18,6 +18,7 @@ package com.campusverse.shared.security;
 
 import com.campusverse.identity.security.CustomUserDetailsService;
 import com.campusverse.identity.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -80,6 +81,7 @@ public class SecurityConfig {
                                  new AntPathRequestMatcher("/auth/register"),
                                  new AntPathRequestMatcher("/auth/login")).permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exceptions -> exceptions

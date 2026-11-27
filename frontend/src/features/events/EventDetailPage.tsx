@@ -19,6 +19,7 @@ import { apiErrorMessage } from '@/services/api'
 import { collaborationApi } from '@/services/collaborationApi'
 import { useAuth } from '@/features/auth/AuthContext'
 import { EventCheckInModal } from './EventCheckInModal'
+import { EventFeedbackSection } from './EventFeedbackSection'
 import type { EventRegistrationDto } from '@/types/event'
 
 export function EventDetailPage() {
@@ -59,6 +60,8 @@ export function EventDetailPage() {
           : 'Registration confirmed!'
       )
       queryClient.invalidateQueries({ queryKey: ['event-detail', id] })
+      queryClient.invalidateQueries({ queryKey: ['event-registrations', id] })
+      queryClient.invalidateQueries({ queryKey: ['event-feedback', id] })
     },
     onError: (err: unknown) =>
       setNotice(apiErrorMessage(err, 'Could not register for event.')),
@@ -69,6 +72,8 @@ export function EventDetailPage() {
     onSuccess: () => {
       setNotice('Registration cancelled.')
       queryClient.invalidateQueries({ queryKey: ['event-detail', id] })
+      queryClient.invalidateQueries({ queryKey: ['event-registrations', id] })
+      queryClient.invalidateQueries({ queryKey: ['event-feedback', id] })
     },
     onError: (err: unknown) =>
       setNotice(apiErrorMessage(err, 'Could not cancel registration.')),
@@ -125,7 +130,7 @@ export function EventDetailPage() {
     event.capacity != null ? Math.min(100, Math.round((event.registeredCount / event.capacity) * 100)) : 0
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Back button */}
       <div>
         <Link
@@ -439,6 +444,8 @@ export function EventDetailPage() {
           </div>
         </div>
       </div>
+
+      <EventFeedbackSection eventId={event.id} />
 
       {/* Check In Modal */}
       {showCheckIn && (

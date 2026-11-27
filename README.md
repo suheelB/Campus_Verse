@@ -132,6 +132,11 @@ campusverse/
 │   │   ├── events/          # Events
 │   │   ├── registrations/   # Event registrations
 │   │   ├── attendance/      # Attendance tracking
+│   │   ├── discussions/     # Club discussion threads and SSE messaging
+│   │   ├── polls/           # Club polls and voting
+│   │   ├── volunteer/       # Volunteer opportunities
+│   │   ├── task/            # Club and college tasks
+│   │   ├── collaboration/   # Cross-club event/project partnerships
 │   │   ├── notifications/   # Notifications
 │   │   ├── audit/           # Audit logging
 │   │   └── admin/           # Admin features
@@ -205,6 +210,16 @@ All endpoints except health and authentication require a bearer token. See `docs
 - `/api/v1/announcements`, `/api/v1/events`, `/api/v1/notifications` - Feed, lifecycle, registration, waitlist, check-in, turnout reporting, and in-app notifications.
 - `/api/v1/admin/audit-logs` - College-scoped audit trail for college/platform administrators (supports `action`, `entityType`, and `entityId` filters).
 - `POST /api/v1/auth/logout` revokes the presented token server-side.
+
+## Community and collaboration
+- `GET/POST /api/v1/discussions/clubs/{clubId}/threads` - List or create club discussion threads (active members and college administrators).
+- `GET/POST /api/v1/discussions/threads/{threadId}/messages` - Read or post durable messages; `DELETE` on the thread or message removes it for its author or a club manager.
+- `GET /api/v1/discussions/clubs/{clubId}/stream` - Authenticated SSE stream of live message events.
+- `GET/POST /api/v1/polls/clubs/{clubId}` - List or create club polls; `POST /api/v1/polls/{pollId}/vote` votes or changes a single choice while open, and `POST /api/v1/polls/{pollId}/close` closes it.
+- `GET /api/v1/events/calendar?from=&to=` - Shared calendar of published events from your active clubs and events you registered for; administrators see all college events.
+- `GET/POST /api/v1/events/{eventId}/feedback` - Read the feedback summary or submit a review after an event you registered for or attended has ended.
+- `GET /api/v1/clubs/{clubId}/analytics` - Club membership, event, attendance, task, volunteer, discussion, and poll metrics for club managers and administrators.
+- Frontend routes: `/discussions`, `/polls`, `/calendar`, and `/clubs/:id/analytics` (the last is linked from club management).
 
 ## Security
 - JWT logout revocation, audit logging, auth rate limiting, and security headers are documented in `docs/security-and-privacy.md`.

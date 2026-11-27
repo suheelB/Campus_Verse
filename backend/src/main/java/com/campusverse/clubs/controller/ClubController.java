@@ -1,9 +1,11 @@
 package com.campusverse.clubs.controller;
 
 import com.campusverse.clubs.domain.Membership;
+import com.campusverse.clubs.dto.ClubAnalyticsDto;
 import com.campusverse.clubs.dto.ClubDto;
 import com.campusverse.clubs.dto.ClubRequest;
 import com.campusverse.clubs.dto.DecisionRequest;
+import com.campusverse.clubs.service.ClubAnalyticsService;
 import com.campusverse.clubs.service.ClubService;
 import com.campusverse.identity.security.CustomUserDetails;
 import jakarta.validation.Valid;
@@ -25,6 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ClubController {
     private final ClubService service;
+    private final ClubAnalyticsService analytics;
 
     @GetMapping
     public Page<ClubDto> directory(@AuthenticationPrincipal CustomUserDetails user,
@@ -74,6 +77,12 @@ public class ClubController {
                           @RequestBody(required = false) @Valid DecisionRequest request) {
         return service.decideClub(clubId, user.getUserId(), user.getCollegeId(), false,
                 request == null ? null : request.getReason());
+    }
+
+    @GetMapping("/{clubId}/analytics")
+    public ClubAnalyticsDto analytics(@PathVariable UUID clubId,
+                                      @AuthenticationPrincipal CustomUserDetails user) {
+        return analytics.analytics(clubId, user.getUserId(), user.getCollegeId());
     }
 
     @GetMapping("/{clubId}/roles")

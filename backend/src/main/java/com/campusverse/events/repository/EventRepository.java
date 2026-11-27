@@ -1,6 +1,7 @@
 package com.campusverse.events.repository;
 
 import com.campusverse.events.domain.Event;
+import com.campusverse.events.domain.EventRegistration;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -106,4 +109,52 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     );
 
     Page<Event> findByPrimaryClubIdOrderByStartsAtDesc(UUID primaryClubId, Pageable pageable);
+
+    @Query("""
+        SELECT e FROM Event e
+        WHERE e.college.id = :collegeId
+          AND e.status = :status
+          AND e.startsAt < :to
+          AND e.endsAt >= :from
+        ORDER BY e.startsAt ASC
+    """)
+    List<Event> findCalendarAll(
+            @Param("collegeId") UUID collegeId,
+            @Param("status") Event.Status status,
+            @Param("from") Instant from,
+            @Param("to") Instant to);
+
+    @Query("""
+        SELECT e FROM Event e
+        WHERE e.college.id = :collegeId
+          AND e.status = :status
+          AND e.startsAt < :to
+          AND e.endsAt >= :from
+          AND e.primaryClub.id IN :clubIds
+        ORDER BY e.startsAt ASC
+    """)
+    List<Event> findCalendarForClubs(
+            @Param("collegeId") UUID collegeId,
+            @Param("status") Event.Status status,
+            @Param("clubIds") Collection<UUID> clubIds,
+            @Param("from") Instant from,
+            @Param("to") Instant to);
+
+    @Query("""
+        SELECT DISTINCT e FROM Event e
+        WHERE e.college.id = :collegeId
+          AND e.status = :status
+          AND e.startsAt < :to
+          AND e.endsAt >= :from
+          AND EXISTS (SELECT r FROM EventRegistration r
+                      WHERE r.event = e AND r.user.id = :userId AND r.status IN :statuses)
+        ORDER BY e.startsAt ASC
+    """)
+    List<Event> findCalendarForRegistrations(
+            @Param("collegeId") UUID collegeId,
+            @Param("status") Event.Status status,
+            @Param("userId") UUID userId,
+            @Param("statuses") Collection<EventRegistration.Status> statuses,
+            @Param("from") Instant from,
+            @Param("to") Instant to);
 }

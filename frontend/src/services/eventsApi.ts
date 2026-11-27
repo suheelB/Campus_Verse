@@ -8,6 +8,9 @@ import type {
   AttendanceReportDto,
   CheckInRequest,
   EventStatus,
+  CalendarEvent,
+  EventFeedback,
+  EventFeedbackSummary,
 } from '@/types/event'
 
 export interface EventPage {
@@ -69,4 +72,13 @@ export const eventsApi = {
 
   report: (id: string) =>
     apiClient.get<AttendanceReportDto>('/events/' + id + '/attendance/report').then((res) => res.data),
+
+  calendar: (from: string, to: string) =>
+    apiClient.get<CalendarEvent[]>('/events/calendar', { params: { from, to } }).then((res) => res.data),
+
+  feedback: (id: string) =>
+    apiClient.get<EventFeedbackSummary>('/events/' + id + '/feedback').then((res) => res.data),
+
+  submitFeedback: (id: string, data: { rating: number; comment?: string }) =>
+    apiClient.post<EventFeedback>('/events/' + id + '/feedback', data).then((res) => res.data),
 }

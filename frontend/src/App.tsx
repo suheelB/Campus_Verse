@@ -78,6 +78,22 @@ const CollaborationsPage = lazy(() =>
     default: module.CollaborationsPage,
   })),
 )
+const DiscussionsPage = lazy(() =>
+  import('@/features/community/DiscussionsPage').then((module) => ({
+    default: module.DiscussionsPage,
+  })),
+)
+const PollsPage = lazy(() =>
+  import('@/features/community/PollsPage').then((module) => ({ default: module.PollsPage })),
+)
+const CalendarPage = lazy(() =>
+  import('@/features/calendar/CalendarPage').then((module) => ({ default: module.CalendarPage })),
+)
+const ClubAnalyticsPage = lazy(() =>
+  import('@/features/clubs/ClubAnalyticsPage').then((module) => ({
+    default: module.ClubAnalyticsPage,
+  })),
+)
 const AdminDashboardPage = lazy(() =>
   import('@/features/admin/AdminDashboardPage').then((module) => ({
     default: module.AdminDashboardPage,
@@ -186,6 +202,14 @@ export default function App() {
                 }
               />
               <Route
+                path="/clubs/:id/analytics"
+                element={
+                  <PrivateRoute>
+                    <ClubAnalyticsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
                 path="/clubs/:id"
                 element={
                   <PrivateRoute>
@@ -230,6 +254,30 @@ export default function App() {
                 element={
                   <PrivateRoute>
                     <CollaborationsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/discussions"
+                element={
+                  <PrivateRoute>
+                    <DiscussionsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/polls"
+                element={
+                  <PrivateRoute>
+                    <PollsPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/calendar"
+                element={
+                  <PrivateRoute>
+                    <CalendarPage />
                   </PrivateRoute>
                 }
               />

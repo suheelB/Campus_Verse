@@ -35,7 +35,7 @@
 - Membership capacity limits are not currently enforced, and club privacy modes beyond public clubs are not surfaced in this MVP UI.
 - Sensitive club and membership decisions are permission-checked and persisted, but audit logging table is scheduled for Milestone 7.
 
-## P1: Collaboration — implemented features
+## P1: Collaboration — completed
 
 ### 1. Volunteer Opportunity Board — completed
 - **Database migration**: `V8__volunteer_opportunities_20261119_221958.sql` creates `volunteer_opportunities` (college and optional club scope, role, skills as JSONB, slots, hours, schedule, status, creator) and `volunteer_applications` (unique volunteer per opportunity, status, message, decision note/audit fields).
@@ -68,25 +68,52 @@
   - Invitations, decisions, and revocations notify the other side's club managers and write audit entries (`COLLABORATION_INVITE`, `COLLABORATION_ACCEPT`, `COLLABORATION_DECLINE`, `COLLABORATION_REVOKE`).
 - **Frontend**: invite/partner/revoke panel on `EventDetailPage.tsx` and `TasksPage.tsx`, plus `CollaborationsPage.tsx` at `/collaborations` with pending invitations, accept/decline actions, and active partnerships. Header and student dashboard links added.
 
+### 4. Discussions and real-time messaging — completed
+- **Database migration**: `V11__p1_community_features_20261127_120000.sql` creates `discussion_threads` and `discussion_messages` with club, author, and recency indexes.
+- **Backend**: `com.campusverse.discussions` with entities, repositories, DTOs, `DiscussionService`, an in-memory SSE fan-out (`DiscussionStreamService`), and `DiscussionController`.
+  - `GET/POST /discussions/clubs/{clubId}/threads` lists and creates club threads; `GET/POST /discussions/threads/{threadId}/messages` lists and posts durable messages.
+  - `DELETE /discussions/threads/{threadId}` and `DELETE .../messages/{messageId}` let authors or club managers remove content.
+  - `GET /discussions/clubs/{clubId}/stream` is an authenticated SSE stream that emits `ready` and new-message events. Messages remain in PostgreSQL; SSE only fans out notifications.
+  - Access requires an active membership in the club or a college-administrator role; every thread/message is college-scoped.
+- **Frontend**: `DiscussionsPage.tsx` at `/discussions` with a club picker, thread list, message composer, delete controls, connection status, and an authenticated `fetch`-streaming client (`discussionStream.ts`) because `EventSource` cannot send the bearer token. Header and dashboard links added.
+
+### 5. Polls and shared calendar — completed
+- **Database migration**: the same V11 migration creates `club_polls`, `club_poll_options`, and `club_poll_votes` with one vote per member per poll and cascade rules.
+- **Backend polls**: `com.campusverse.polls` with `PollService` and `PollController`.
+  - `GET/POST /polls/clubs/{clubId}` lists and creates club polls; `POST /polls/{pollId}/vote` records or changes a single-choice vote while the poll is open; `POST /polls/{pollId}/close` closes it.
+  - Club officers and college administrators create/close polls; active club members vote. Results include option counts and the caller's selection.
+- **Backend calendar**: `GET /events/calendar?from=&to=` merges published events from the caller's active clubs and events they registered for; college administrators see all college events in the range. `CalendarPage.tsx` at `/calendar` renders the merged agenda with date navigation and event links.
+- **Frontend polls**: `PollsPage.tsx` at `/polls` with club picker, open/closed states, vote totals, one-click voting, and manager create/close controls.
+
+### 6. Event feedback — completed
+- **Database migration**: V11 creates `event_feedback` with one review per user per event and cascade rules.
+- **Backend**: `EventFeedbackService` and `EventFeedbackController` expose `GET/POST /events/{eventId}/feedback`.
+  - Feedback is accepted only after the event has ended and only from users who registered or attended; ratings and comments are validated and the summary aggregates count, average rating, and recent comments.
+  - Organizers, club officers, and college administrators can read the summary; attendees see the form and their own review on the event detail page.
+- **Frontend**: `EventFeedbackSection.tsx` embedded in `EventDetailPage.tsx`, with rating input, comment, submitted state, and an aggregate summary for managers.
+
+### 7. Club analytics — completed
+- **Backend**: `ClubAnalyticsService` and `GET /clubs/{clubId}/analytics` aggregate active members, pending applications, events and registrations, attendance rate, task completion, volunteer participation, discussion activity, and poll votes, plus recent events. Access is limited to club managers and college administrators.
+- **Frontend**: `ClubAnalyticsPage.tsx` at `/clubs/:id/analytics` with summary cards, attendance/task/volunteer/community metrics, and a recent-events table. Linked from club management.
+
 ### Shared collaboration access
 - `com.campusverse.collaboration.service.CollaborationAccessService` centralises active-user/college checks, college-administrator lookup, club-officer permission checks, managed-club discovery, and assignable-user lookup. `CollaborationCapabilitiesDto` powers the permission-aware UI.
 - `ClubCollaborationService.canManage(...)` is the single authorisation path for shared event/task access; `TaskService` and `EventService` delegate to it so host officers, accepted partner officers, and college administrators share the same rules.
 
 ### P1 verification
-- Backend `mvn test`: 51 tests run, 0 failures, 0 errors, 1 opt-in skip (`EventRegistrationConcurrencyTest`).
-- New tests: `TaskServiceTest` and `VolunteerServiceTest` cover officer-only creation, assignee completion, unauthorised status changes, assignment notifications, duplicate/full applications, manager-only decisions, approval, and withdrawal. `ClubCollaborationServiceTest` (5) covers host-officer invitations and partner notification, self-invite rejection, partner-officer acceptance, non-partner rejection, and shared management access for accepted partners. `EventServiceTest` and `TaskServiceTest` were extended for partner visibility and assignment rules.
-- Frontend `npm test`: 28/28 tests passed (4 files), including 14 `collaborationApi` tests covering invitations, responses, partners, invitable clubs, and revocation.
-- Frontend `npm run lint`: 0 errors, 1 pre-existing fast-refresh warning.
-- Frontend `npm run build`: `tsc -b && vite build` passed.
-- Flyway V8–V10 applied successfully during a runtime boot; Hibernate `ddl-auto=validate` passed and `GET /api/v1/health` returned `UP`.
-- Frontend `npx tsc --noEmit` and backend `mvn -DskipTests compile` both passed on the collaboration branch.
-- Live API smoke test as a college administrator: created a college-wide task and completed it; created a volunteer opportunity, applied, approved the application, and confirmed the caller's status became `APPROVED`. Test rows were deleted afterwards.
+- Backend `mvn -B test`: 63 tests run, 0 failures, 1 opt-in skip (`EventRegistrationConcurrencyTest`). New tests: `TaskServiceTest`, `VolunteerServiceTest`, `ClubCollaborationServiceTest`, `EventServiceTest`, `DiscussionServiceTest`, `PollServiceTest`, `EventFeedbackServiceTest`, and `ClubAnalyticsServiceTest`.
+- Frontend `npm run lint`: 0 errors, 1 pre-existing fast-refresh warning in `AuthContext.tsx`.
+- Frontend `npm test`: 41/41 tests passed across 8 files, including the community API client tests and SSE frame-parsing regression tests.
+- Frontend `npm run build`: `tsc -b && vite build` passed; entry chunk 303.74 kB, with feature routes code-split.
+- Docker backend/frontend images rebuilt and containers recreated. Flyway applied V11 (`now at version v11`), Hibernate `ddl-auto=validate` passed, and `GET /api/v1/health` returned `UP`.
+- Live API smoke test through the frontend nginx proxy as a college administrator: created and posted to a discussion thread, received SSE `ready` and live `message` frames, created/voted/closed a poll, read club analytics, fetched 8 calendar events, and read an event feedback summary (`200`). Temporary thread and poll rows were deleted afterwards.
+- Playwright MVP journey: 1/1 passed in 22.5s (24.1s suite) against the final rebuilt Compose stack at `http://localhost:5173`.
+- Final visual review in Chromium at 1440px, 1280px, and 390px: new pages have consistent page padding, the discussion live badge is compact on mobile, and the mobile calendar explains its horizontal week scroll. The review also found and fixed a real SSE bug: the server's plain-text `ready` frame was discarded by the JSON-only client parser, leaving the badge on "Connecting…" until the first message. The backend now sends JSON and the client tolerates plain-text frames.
 
-### Remaining P1 work
-- Discussions and real-time messaging
-- Polls and shared calendar
-- Event feedback
-- Club analytics
+### P1 status and known limitations
+- All P1 scope items are implemented: volunteer board, task management, cross-club collaboration, discussions/real-time messaging, polls and shared calendar, event feedback, and club analytics.
+- The SSE hub is in-memory and per backend instance. Durable messages are always reloaded from PostgreSQL, but a multi-instance deployment would need a shared pub/sub layer (for example Redis) for cross-instance live delivery.
+- Polls are single-choice and identified; anonymous voting and multi-select polls are not included. Discussion attachments and message editing are not included.
 
 ## P1: Administration and officer tools — completed
 

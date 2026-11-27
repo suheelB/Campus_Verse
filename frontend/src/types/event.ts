@@ -108,3 +108,38 @@ export interface CheckInRequest {
   userEmail?: string;
   method?: AttendanceMethod;
 }
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  clubId: string;
+  clubName: string;
+  venue: string | null;
+  startsAt: string;
+  endsAt: string;
+  status: EventStatus;
+  userRegistrationStatus: RegistrationStatus | null;
+}
+
+export interface EventFeedback {
+  id: string;
+  eventId: string;
+  userId: string;
+  userName: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EventFeedbackSummary {
+  eventId: string;
+  eventTitle: string;
+  eventEnded: boolean;
+  canSubmit: boolean;
+  myFeedback: EventFeedback | null;
+  averageRating: number;
+  totalFeedback: number;
+  manager: boolean;
+  feedback: EventFeedback[];
+}

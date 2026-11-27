@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Search, Users } from 'lucide-react'
+import { BarChart2, Loader2, Search, Users } from 'lucide-react'
 import { ClubApprovalQueue, EventApprovalQueue } from '@/components/approvals/ApprovalQueues'
 import { apiErrorMessage } from '@/services/api'
 import { clubsApi } from '@/services/clubsApi'
@@ -113,7 +114,12 @@ function OfficerPanel({ clubId, clubName }: { clubId: string; clubName: string }
   })
 
   return <section className="card overflow-hidden">
-    <header className="border-b border-gray-200 bg-gray-50 px-5 py-4"><h3 className="font-semibold">{clubName}</h3><p className="text-sm text-gray-600">Membership requests and current members</p></header>
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-4">
+      <div><h3 className="font-semibold">{clubName}</h3><p className="text-sm text-gray-600">Membership requests and current members</p></div>
+      <Link to={`/clubs/${clubId}/analytics`} className="btn-outline gap-1.5 !px-3 !py-1.5 text-xs">
+        <BarChart2 className="h-3.5 w-3.5" /> Analytics
+      </Link>
+    </header>
     <div className="grid gap-6 p-5 lg:grid-cols-2">
       <div>
         <h4 className="font-semibold">Applications {requests.data ? `(${requests.data.length})` : ''}</h4>

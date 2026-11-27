@@ -4,14 +4,17 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Bell,
   Calendar,
+  CalendarDays,
   ChevronDown,
   ClipboardList,
   Compass,
   Handshake,
   HeartHandshake,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Megaphone,
+  MessageCircle,
   Menu,
   ShieldCheck,
   UserRound,
@@ -42,6 +45,9 @@ const clubLinks: NavLinkItem[] = [
 ]
 
 const communityLinks: NavLinkItem[] = [
+  { href: '/discussions', label: 'Discussions', icon: MessageCircle },
+  { href: '/polls', label: 'Polls', icon: ListChecks },
+  { href: '/calendar', label: 'My calendar', icon: CalendarDays },
   { href: '/volunteer', label: 'Volunteer board', icon: HeartHandshake },
   { href: '/tasks', label: 'Task board', icon: ClipboardList },
   { href: '/collaborations', label: 'Collaborations', icon: Handshake },
