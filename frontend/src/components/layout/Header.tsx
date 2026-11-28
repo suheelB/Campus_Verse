@@ -2,12 +2,18 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { Link, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import {
+  Archive,
+  ArrowRightLeft,
+  Award,
   Bell,
+  Boxes,
+  Building2,
   Calendar,
   CalendarDays,
   ChevronDown,
   ClipboardList,
   Compass,
+  GraduationCap,
   Handshake,
   HeartHandshake,
   LayoutDashboard,
@@ -17,6 +23,7 @@ import {
   MessageCircle,
   Menu,
   ShieldCheck,
+  Wallet,
   UserRound,
   Users,
   X,
@@ -48,10 +55,22 @@ const communityLinks: NavLinkItem[] = [
   { href: '/discussions', label: 'Discussions', icon: MessageCircle },
   { href: '/polls', label: 'Polls', icon: ListChecks },
   { href: '/calendar', label: 'My calendar', icon: CalendarDays },
+  { href: '/passport', label: 'Contribution passport', icon: Award },
   { href: '/volunteer', label: 'Volunteer board', icon: HeartHandshake },
   { href: '/tasks', label: 'Task board', icon: ClipboardList },
   { href: '/collaborations', label: 'Collaborations', icon: Handshake },
   { href: '/announcements', label: 'Announcements', icon: Megaphone },
+]
+
+const operationsLinks: NavLinkItem[] = [
+  { href: '/certificates', label: 'Certificates', icon: Award },
+  { href: '/memory-vault', label: 'Memory Vault', icon: Archive },
+  { href: '/handover', label: 'Leadership handover', icon: ArrowRightLeft },
+  { href: '/venues', label: 'Venue booking', icon: Building2 },
+  { href: '/equipment', label: 'Equipment', icon: Boxes },
+  { href: '/budgets', label: 'Budgets & expenses', icon: Wallet },
+  { href: '/sponsors', label: 'Sponsors', icon: Handshake },
+  { href: '/mentorship', label: 'Mentorship', icon: GraduationCap },
 ]
 
 const navGroups: NavGroup[] = [
@@ -66,6 +85,12 @@ const navGroups: NavGroup[] = [
     label: 'Community',
     items: communityLinks,
     matches: (path) => communityLinks.some((link) => path.startsWith(link.href)),
+  },
+  {
+    id: 'operations',
+    label: 'Operations',
+    items: operationsLinks,
+    matches: (path) => operationsLinks.some((link) => path.startsWith(link.href)),
   },
 ]
 
@@ -360,6 +385,10 @@ export function Header() {
                 )}
                 <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Community</p>
                 {communityLinks.map((link) => (
+                  <MobileLink key={link.href} {...link} active={isActive(link.href)} />
+                ))}
+                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Club operations</p>
+                {operationsLinks.map((link) => (
                   <MobileLink key={link.href} {...link} active={isActive(link.href)} />
                 ))}
               </>

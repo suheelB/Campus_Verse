@@ -134,6 +134,15 @@ campusverse/
 │   │   ├── attendance/      # Attendance tracking
 │   │   ├── discussions/     # Club discussion threads and SSE messaging
 │   │   ├── polls/           # Club polls and voting
+│   │   ├── passport/        # Verified contribution passport
+│   │   ├── certificates/    # Verified club certificates
+│   │   ├── memories/        # Club Memory Vault
+│   │   ├── handover/        # Leadership handover plans
+│   │   ├── venues/          # Venue catalog and booking
+│   │   ├── equipment/       # Equipment inventory and booking
+│   │   ├── budgets/         # Budget requests and expenses
+│   │   ├── sponsors/        # Club sponsor management
+│   │   ├── mentorship/      # Mentorship offers and requests
 │   │   ├── volunteer/       # Volunteer opportunities
 │   │   ├── task/            # Club and college tasks
 │   │   ├── collaboration/   # Cross-club event/project partnerships
@@ -220,6 +229,22 @@ All endpoints except health and authentication require a bearer token. See `docs
 - `GET/POST /api/v1/events/{eventId}/feedback` - Read the feedback summary or submit a review after an event you registered for or attended has ended.
 - `GET /api/v1/clubs/{clubId}/analytics` - Club membership, event, attendance, task, volunteer, discussion, and poll metrics for club managers and administrators.
 - Frontend routes: `/discussions`, `/polls`, `/calendar`, and `/clubs/:id/analytics` (the last is linked from club management).
+
+## Contribution passport (P2)
+- `GET /api/v1/passport/me` - The signed-in student's verified contribution record: attended events, completed tasks, approved volunteer placements and hours, active club roles, and a newest-first contribution timeline.
+- The passport is a read-only projection over existing records, so pending applications, open tasks, and registrations without attendance are excluded. It is visible only to the account that owns it.
+- Frontend route: `/passport`, linked from the Community navigation and student dashboard.
+
+## Club operations and recognition (P2)
+- `GET/POST /api/v1/certificates` and `GET /api/v1/certificates/me` - Club managers issue numbered certificates to active members; recipients see their own certificates and managers can revoke with a recorded reason.
+- `GET/POST /api/v1/memories/clubs/{clubId}` - A club-scoped memory vault of milestones, stories, dates, and optional media links; active members can read, managers can add or remove.
+- `GET/POST /api/v1/handovers` - Manager-only leadership handover plans with outgoing/incoming officers, responsibilities, notes, due dates, and completion status.
+- `GET/POST /api/v1/venues` and `/api/v1/venues/bookings` - Administrators maintain campus venues; club managers request time slots; administrators approve or reject with overlap protection.
+- `GET/POST /api/v1/equipment` and `/api/v1/equipment/bookings` - Club or college equipment inventory with quantity-aware, overlap-safe booking and owner approval.
+- `GET/POST /api/v1/budgets` and `/api/v1/budgets/{id}/expenses` - Club managers request budgets, administrators approve them, and approved budgets track expenses against the remaining balance.
+- `GET/POST/PUT/DELETE /api/v1/sponsors` - Manager-only sponsor pipeline with contact details, tier, committed amount, status, and notes.
+- `GET/POST /api/v1/mentorship/offers` and `/api/v1/mentorship/requests` - College-wide mentorship offers, requests, capacity limits, acceptance, decline, and cancellation.
+- Frontend routes: `/certificates`, `/memory-vault`, `/handover`, `/venues`, `/equipment`, `/budgets`, `/sponsors`, and `/mentorship`, grouped under **Operations** in the header.
 
 ## Security
 - JWT logout revocation, audit logging, auth rate limiting, and security headers are documented in `docs/security-and-privacy.md`.

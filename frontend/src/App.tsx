@@ -94,6 +94,51 @@ const ClubAnalyticsPage = lazy(() =>
     default: module.ClubAnalyticsPage,
   })),
 )
+const PassportPage = lazy(() =>
+  import('@/features/passport/PassportPage').then((module) => ({
+    default: module.PassportPage,
+  })),
+)
+const CertificatesPage = lazy(() =>
+  import('@/features/operations/CertificatesPage').then((module) => ({
+    default: module.CertificatesPage,
+  })),
+)
+const MemoryVaultPage = lazy(() =>
+  import('@/features/operations/MemoryVaultPage').then((module) => ({
+    default: module.MemoryVaultPage,
+  })),
+)
+const HandoverPage = lazy(() =>
+  import('@/features/operations/HandoverPage').then((module) => ({
+    default: module.HandoverPage,
+  })),
+)
+const VenuesPage = lazy(() =>
+  import('@/features/operations/VenuesPage').then((module) => ({
+    default: module.VenuesPage,
+  })),
+)
+const EquipmentPage = lazy(() =>
+  import('@/features/operations/EquipmentPage').then((module) => ({
+    default: module.EquipmentPage,
+  })),
+)
+const BudgetsPage = lazy(() =>
+  import('@/features/operations/BudgetsPage').then((module) => ({
+    default: module.BudgetsPage,
+  })),
+)
+const SponsorsPage = lazy(() =>
+  import('@/features/operations/SponsorsPage').then((module) => ({
+    default: module.SponsorsPage,
+  })),
+)
+const MentorshipPage = lazy(() =>
+  import('@/features/operations/MentorshipPage').then((module) => ({
+    default: module.MentorshipPage,
+  })),
+)
 const AdminDashboardPage = lazy(() =>
   import('@/features/admin/AdminDashboardPage').then((module) => ({
     default: module.AdminDashboardPage,
@@ -281,6 +326,22 @@ export default function App() {
                   </PrivateRoute>
                 }
               />
+              <Route
+                path="/passport"
+                element={
+                  <PrivateRoute>
+                    <PassportPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route path="/certificates" element={<PrivateRoute><CertificatesPage /></PrivateRoute>} />
+              <Route path="/memory-vault" element={<PrivateRoute><MemoryVaultPage /></PrivateRoute>} />
+              <Route path="/handover" element={<PrivateRoute><HandoverPage /></PrivateRoute>} />
+              <Route path="/venues" element={<PrivateRoute><VenuesPage /></PrivateRoute>} />
+              <Route path="/equipment" element={<PrivateRoute><EquipmentPage /></PrivateRoute>} />
+              <Route path="/budgets" element={<PrivateRoute><BudgetsPage /></PrivateRoute>} />
+              <Route path="/sponsors" element={<PrivateRoute><SponsorsPage /></PrivateRoute>} />
+              <Route path="/mentorship" element={<PrivateRoute><MentorshipPage /></PrivateRoute>} />
               <Route
                 path="/admin"
                 element={

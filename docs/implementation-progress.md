@@ -115,6 +115,69 @@
 - The SSE hub is in-memory and per backend instance. Durable messages are always reloaded from PostgreSQL, but a multi-instance deployment would need a shared pub/sub layer (for example Redis) for cross-instance live delivery.
 - Polls are single-choice and identified; anonymous voting and multi-select polls are not included. Discussion attachments and message editing are not included.
 
+## P2: Club Operations & Student Recognition — completed
+
+### 1. Contribution Passport — completed
+- **Backend**: `com.campusverse.passport` exposes `GET /passport/me`, returning only the signed-in account's verified record. The projection combines attendance check-ins, completed assigned tasks, approved volunteer placements (including committed hours), active club memberships, and leadership roles derived from club-role management permissions.
+- **Verification model**: the passport is read-only and requires an active user in the signed-in college. Pending volunteer applications, open tasks, and event registrations without attendance are deliberately excluded, so students cannot self-report contributions.
+- **Frontend**: `PassportPage.tsx` at `/passport` shows the college/identity header, six impact counters, a newest-first contribution timeline linked back to the source feature, the active club and leadership record, and an explanation of how verification works. Entry points were added to the Community navigation and student dashboard.
+- **Database**: no new table was needed for this slice; the passport is generated from authoritative P1 records.
+
+### 2. Verified certificates — completed
+- **Database**: `certificates` stores a unique certificate number, club/college scope, recipient, issuer, issue date, and revocation audit fields.
+- **Backend**: club managers issue certificates to active club members; college administrators can issue college-wide certificates. `POST /certificates/{id}/revoke` records the actor, timestamp, and reason. Recipients read only their own certificates through `GET /certificates/me`.
+- **Frontend**: `/certificates` shows the student’s certificates, a manager club picker, recipient selection from active members, issuance, and revocation.
+
+### 3. Club Memory Vault — completed
+- **Database**: `club_memories` stores a title, story, optional media URL, and event date per club.
+- **Backend**: active members can read their club’s vault; club managers and administrators can add or remove entries.
+- **Frontend**: `/memory-vault` provides a club picker, media cards, date labels, and manager add/remove controls.
+
+### 4. Leadership handover — completed
+- **Database**: `leadership_handovers` stores outgoing/incoming officers, responsibilities, notes, due date, and `DRAFT → IN_PROGRESS → COMPLETED` state.
+- **Backend**: manager-only list/create/update endpoints validate that participants are active club members and stamp `completed_at` when a plan is completed.
+- **Frontend**: `/handover` shows handover cards and lets managers create plans and advance their status.
+
+### 5. Venue booking — completed
+- **Database**: `venues` and `venue_bookings` with time-window and status constraints plus venue/club/college indexes.
+- **Backend**: administrators maintain venues; club managers request bookings; administrators approve/reject; approved overlaps are rejected with `409`. Requesters and managers can cancel pending or approved bookings.
+- **Frontend**: `/venues` includes the campus catalog, request form, booking list, and administrator decisions.
+
+### 6. Equipment inventory and booking — completed
+- **Database**: `equipment_items` and `equipment_bookings` with positive quantity constraints and overlap/status indexes.
+- **Backend**: club managers manage club-owned inventory; administrators manage college-wide inventory. Booking approval rechecks overlap-aware quantity availability and returns `409` when stock is insufficient.
+- **Frontend**: `/equipment` includes inventory cards, add-item and booking forms, quantity display, and owner/admin decisions.
+
+### 7. Budget requests and expenses — completed
+- **Database**: `budget_requests` and `expenses` with positive-amount constraints and college/club indexes.
+- **Backend**: club managers request budgets, administrators approve/reject, and managers record expenses only against approved budgets. Expenses cannot exceed the approved amount; remaining balance is computed from expense records.
+- **Frontend**: `/budgets` shows approval state, spend progress, decision notes, and expandable expense tracking with recording forms.
+
+### 8. Sponsor management — completed
+- **Database**: `sponsors` stores sponsor identity, contact context, tier, committed amount, pipeline status, and notes.
+- **Backend**: manager-only CRUD endpoints enforce club scope; college administrators retain access through the shared manager check.
+- **Frontend**: `/sponsors` supports the sponsor pipeline with create, edit, amount/status tracking, and removal.
+
+### 9. Mentorship — completed
+- **Database**: `mentorship_offers` and `mentorship_requests` with one open offer per mentor, capacity constraints, request uniqueness, and status constraints.
+- **Backend**: active users publish offers and request other mentors; self-requests, duplicate requests, closed offers, and full mentors are rejected. Mentors accept/decline; mentees can cancel pending requests.
+- **Frontend**: `/mentorship` shows open mentor offers, request forms, offer close/reopen controls, and incoming/outgoing request queues with decisions.
+
+### P2 verification
+- Backend `mvn -B test`: **73 tests passed**, 0 failures, 1 opt-in skip. New `P2OperationsAccessTest` covers manager/admin boundaries for certificates, memories, handovers, venues, equipment, budgets, sponsors, and mentorship. `ContributionPassportServiceTest` covers verified-only aggregation.
+- Frontend `npm test`: **41/41 tests passed** across 8 files.
+- Frontend `npm run lint`: 0 errors, 5 fast-refresh advisory warnings (one pre-existing in `AuthContext.tsx`, four from shared operations helpers).
+- Frontend `npm run build`: passed; all eight P2 pages are code-split into their own chunks.
+- Flyway applied **V12** to the development PostgreSQL database; Hibernate `ddl-auto=validate` passed and `/health` returned `UP`.
+- Live smoke test with existing demo student/officer/administrator accounts exercised every P2 list, create, decision, expense, certificate revocation, and mentorship flow. Guardrails returned `403` for cross-role access, `409` for venue/equipment conflicts, and `400` for over-budget and self-mentorship attempts. All temporary smoke rows were deleted.
+
+### P2 status and known limitations
+- All P2 scope items are implemented: Contribution Passport, verified certificates, Club Memory Vault, leadership handover, venue booking, equipment inventory/booking, budgets/expenses, sponsor management, and mentorship.
+- Certificates have a unique number and revocation state but no public verification page or PDF export yet; verification is authenticated.
+- Memory Vault media is linked rather than uploaded, and venue/equipment bookings are single-occurrence (no recurring schedules).
+- Budgets are displayed in USD in the UI and do not yet include a college-configured currency or payment integration.
+- Sponsors are manager-only; there is no public sponsor wall. Mentorship uses the platform’s existing notifications/discussions rather than an in-page chat.
+
 ## P1: Administration and officer tools — completed
 
 ### Implemented in this work

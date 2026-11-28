@@ -33,6 +33,12 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
                             @Param("userId") UUID userId,
                             @Param("status") Task.Status status);
 
+    @Query("SELECT t FROM Task t WHERE t.assignedTo.id = :userId AND t.college.id = :collegeId " +
+            "AND t.status = :status ORDER BY t.completedAt DESC")
+    List<Task> findCompletedForUser(@Param("userId") UUID userId,
+                                    @Param("collegeId") UUID collegeId,
+                                    @Param("status") Task.Status status);
+
     Optional<Task> findByIdAndCollege_Id(UUID id, UUID collegeId);
 
     List<Task> findByIdInAndCollege_Id(java.util.Collection<UUID> ids, UUID collegeId);
