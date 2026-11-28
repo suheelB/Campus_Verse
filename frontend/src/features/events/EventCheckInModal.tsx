@@ -59,13 +59,13 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
       <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col">
         <div className="flex justify-between items-center border-b pb-3 shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-indigo-600" />
+            <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-primary-600" />
               Event Check-In Desk
             </h2>
-            <p className="text-xs text-slate-500">{eventTitle}</p>
+            <p className="text-xs text-gray-500">{eventTitle}</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-sm font-semibold">
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-sm font-semibold">
             ✕
           </button>
         </div>
@@ -80,7 +80,7 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
         )}
 
         {/* Overview Stats */}
-        <div className="bg-slate-50 p-3 rounded-lg flex items-center justify-between text-xs text-slate-600 shrink-0">
+        <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between text-xs text-gray-600 shrink-0">
           <span>Total Registered: <strong>{registrations.length}</strong></span>
           <span>Checked In: <strong className="text-emerald-700">{attendedCount}</strong></span>
         </div>
@@ -100,12 +100,12 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
             placeholder="Check in by student email..."
             value={manualEmail}
             onChange={(e) => setManualEmail(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
             disabled={checkInMutation.isPending || !manualEmail.trim()}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold"
+            className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-semibold"
           >
             Check In
           </button>
@@ -113,33 +113,33 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
 
         {/* Search registered participants */}
         <div className="relative shrink-0">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" />
           <input
             type="text"
             placeholder="Search roster by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500"
           />
         </div>
 
         {/* Roster List */}
-        <div className="overflow-y-auto flex-1 border rounded-lg divide-y divide-slate-100">
+        <div className="overflow-y-auto flex-1 border rounded-lg divide-y divide-gray-100">
           {registrationsQuery.isLoading ? (
-            <div className="p-8 text-center text-slate-400 flex flex-col items-center gap-2">
+            <div className="p-8 text-center text-gray-400 flex flex-col items-center gap-2">
               <Loader2 className="w-5 h-5 animate-spin" />
               <span className="text-xs">Loading roster...</span>
             </div>
           ) : filteredRegs.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 text-xs">
+            <div className="p-8 text-center text-gray-400 text-xs">
               No matching registrations found.
             </div>
           ) : (
             filteredRegs.map((reg: EventRegistrationDto) => (
-              <div key={reg.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-50">
+              <div key={reg.id} className="p-3 flex items-center justify-between text-xs hover:bg-gray-50">
                 <div>
-                  <p className="font-semibold text-slate-800">{reg.userDisplayName}</p>
-                  <p className="text-slate-500">{reg.userEmail}</p>
+                  <p className="font-semibold text-gray-800">{reg.userDisplayName}</p>
+                  <p className="text-gray-500">{reg.userEmail}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
                     <button
                       onClick={() => checkInMutation.mutate({ userId: reg.userId })}
                       disabled={checkInMutation.isPending}
-                      className="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold rounded-md border border-indigo-200 transition-colors"
+                      className="px-3 py-1 bg-primary-50 hover:bg-primary-100 text-primary-700 font-semibold rounded-md border border-primary-200 transition-colors"
                     >
                       Check In
                     </button>
@@ -165,7 +165,7 @@ export function EventCheckInModal({ eventId, eventTitle, onClose }: Props) {
         <div className="pt-3 border-t flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg"
+            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg"
           >
             Done
           </button>

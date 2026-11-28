@@ -39,7 +39,7 @@ export function NotificationsPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Inbox</p>
+          <p className="eyebrow">Inbox</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Notifications</h1>
           <p className="mt-2 text-gray-600">Club updates, announcement notices, and activity alerts.</p>
         </div>

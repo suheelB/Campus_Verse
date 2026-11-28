@@ -50,7 +50,7 @@ export function EquipmentPage() {
   const canDecide = (equipmentId: string) => !!user?.collegeAdmin || itemFor(equipmentId)?.clubId === clubId
 
   return (
-    <OperationsPage eyebrow="P2 · Club operations" title="Equipment inventory" description="Track shared gear, request what your club needs, and approve bookings without double-booking stock." actions={
+    <OperationsPage eyebrow="Club operations" title="Equipment inventory" description="Track shared gear, request what your club needs, and approve bookings without double-booking stock." actions={
       <div className="flex flex-wrap gap-2">
         {(user?.collegeAdmin || clubId) && <button className="btn-outline gap-2" onClick={() => setShowItemForm((open) => !open)}><Plus className="h-4 w-4" /> Add equipment</button>}
         {clubId && <button className="btn-primary gap-2" onClick={() => setShowBookingForm((open) => !open)}><CalendarClock className="h-4 w-4" /> Book equipment</button>}

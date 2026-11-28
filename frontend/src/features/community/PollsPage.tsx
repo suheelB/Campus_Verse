@@ -81,10 +81,10 @@ export function PollsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Club voice</p>
+          <p className="eyebrow">Club voice</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Polls</h1>
           <p className="mt-2 max-w-2xl text-gray-600">
             Make small decisions together. Every active member gets one vote per poll and can change it

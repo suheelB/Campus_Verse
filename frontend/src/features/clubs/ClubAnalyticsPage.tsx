@@ -35,7 +35,7 @@ export function ClubAnalyticsPage() {
 
   if (analytics.isError || !analytics.data) {
     return (
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
         <Link to="/clubs/manage" className="inline-flex items-center gap-1 text-sm font-medium text-primary-700">
           <ArrowLeft className="h-4 w-4" /> Back to club tools
         </Link>
@@ -55,14 +55,14 @@ export function ClubAnalyticsPage() {
   const attendanceRate = Math.round(data.attendanceRatePercent)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl space-y-7">
       <header>
         <Link to="/clubs/manage" className="inline-flex items-center gap-1 text-sm font-medium text-primary-700">
           <ArrowLeft className="h-4 w-4" /> Back to club tools
         </Link>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Club pulse</p>
+            <p className="eyebrow">Club pulse</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{data.clubName}</h1>
             <p className="mt-2 text-gray-600">
               Membership, events, projects, volunteering, and community activity in one view.

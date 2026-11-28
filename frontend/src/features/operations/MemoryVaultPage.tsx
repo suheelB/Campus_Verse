@@ -44,7 +44,7 @@ export function MemoryVaultPage() {
 
   return (
     <OperationsPage
-      eyebrow="P2 · Club operations"
+      eyebrow="Club operations"
       title="Club Memory Vault"
       description="Keep the moments that made the club: events, milestones, photos, and the stories worth carrying forward."
       actions={canManage ? <button className="btn-primary gap-2" onClick={() => { setShowForm((open) => !open); setNotice('') }}><Plus className="h-4 w-4" /> Add memory</button> : undefined}

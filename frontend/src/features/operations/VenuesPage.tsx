@@ -49,7 +49,7 @@ export function VenuesPage() {
   }
 
   return (
-    <OperationsPage eyebrow="P2 · Club operations" title="Venue booking" description="Find a campus space, request it for your club, and let college administrators approve conflict-free bookings." actions={
+    <OperationsPage eyebrow="Club operations" title="Venue booking" description="Find a campus space, request it for your club, and let college administrators approve conflict-free bookings." actions={
       <div className="flex flex-wrap gap-2">
         {user?.collegeAdmin && <button className="btn-outline gap-2" onClick={() => setShowVenueForm((open) => !open)}><Plus className="h-4 w-4" /> Add venue</button>}
         {clubId && <button className="btn-primary gap-2" onClick={() => setShowBookingForm((open) => !open)}><CalendarClock className="h-4 w-4" /> Request booking</button>}

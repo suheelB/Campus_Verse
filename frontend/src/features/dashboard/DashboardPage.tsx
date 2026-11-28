@@ -29,7 +29,7 @@ export function DashboardPage() {
   return <div className="mx-auto max-w-7xl space-y-6">
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">CampusVerse</p>
+        <p className="eyebrow">CampusVerse</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Welcome back, {user?.displayName || 'Student'}</h1>
         <p className="mt-2 text-gray-600">Your clubs, notices, and applications, all in one place.</p>
       </div>

@@ -56,7 +56,7 @@ export function CertificatesPage() {
 
   return (
     <OperationsPage
-      eyebrow="P2 · Student recognition"
+      eyebrow="Student recognition"
       title="Verified certificates"
       description="Recognise members with a verifiable certificate number. Every certificate is tied to its club, issuer, and issue date."
       actions={manageable.length > 0 && clubId ? (

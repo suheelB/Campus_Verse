@@ -36,7 +36,7 @@ export function ClubDetailPage() {
   return <div className="mx-auto max-w-5xl space-y-7">
     <Link to="/clubs" className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-primary-700"><ArrowLeft className="h-4 w-4" />All clubs</Link>
     <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-      <div className="bg-gradient-to-r from-primary-900 via-primary-800 to-indigo-900 px-6 py-10 text-white sm:px-10">
+      <div className="bg-primary-900 px-6 py-10 text-white sm:px-10">
         <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">{item.categoryName || 'Campus community'}</span>
         <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{item.name}</h1>
         <p className="mt-4 max-w-2xl leading-7 text-white/80">{item.shortDescription || item.description}</p>

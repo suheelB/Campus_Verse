@@ -34,7 +34,7 @@ export function SponsorsPage() {
   const formSponsor = editing
 
   return (
-    <OperationsPage eyebrow="P2 · Club operations" title="Sponsor management" description="Keep prospective and active sponsors, commitments, and contact context in one manager-only workspace." actions={clubId ? <button className="btn-primary gap-2" onClick={() => { setEditing(null); setShowForm((open) => !open); setNotice('') }}><Plus className="h-4 w-4" /> Add sponsor</button> : undefined}>
+    <OperationsPage eyebrow="Club operations" title="Sponsor management" description="Keep prospective and active sponsors, commitments, and contact context in one manager-only workspace." actions={clubId ? <button className="btn-primary gap-2" onClick={() => { setEditing(null); setShowForm((open) => !open); setNotice('') }}><Plus className="h-4 w-4" /> Add sponsor</button> : undefined}>
       {notice && <p role="status" className="rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-900">{notice}</p>}
       {manageable.length > 0 && <section className="card p-5"><label className="label" htmlFor="sponsor-club">Club</label><select id="sponsor-club" className="input mt-1.5 max-w-md" value={clubId} onChange={(event) => setClubId(event.target.value)}>{manageable.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}</select></section>}
 

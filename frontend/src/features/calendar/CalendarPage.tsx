@@ -44,10 +44,10 @@ export function CalendarPage() {
   const monthLabel = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Your schedule</p>
+          <p className="eyebrow">Your schedule</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Shared calendar</h1>
           <p className="mt-2 max-w-2xl text-gray-600">
             Events from every club you belong to, plus anything you registered for.

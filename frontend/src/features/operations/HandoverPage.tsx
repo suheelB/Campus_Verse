@@ -48,7 +48,7 @@ export function HandoverPage() {
 
   return (
     <OperationsPage
-      eyebrow="P2 · Club operations"
+      eyebrow="Club operations"
       title="Leadership handover"
       description="Give the next officer team the context they need: open responsibilities, unfinished work, and a clear completion path."
       actions={manageable.length > 0 && clubId ? <button className="btn-primary gap-2" onClick={() => { setShowForm((open) => !open); setNotice('') }}><Plus className="h-4 w-4" /> New handover</button> : undefined}

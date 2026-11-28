@@ -101,8 +101,8 @@ const publicLinks = [
 ]
 
 function navLinkClasses(active: boolean) {
-  return `inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-    active ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+  return `inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+    active ? 'bg-primary-50 text-primary-800' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
   }`
 }
 
@@ -172,14 +172,14 @@ export function Header() {
   const toggleMenu = (id: string) => setOpenMenu((current) => (current === id ? null : id))
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
       <nav
         className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-8"
         aria-label="Global"
       >
         {/* Logo */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="CampusVerse Home">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-700">
             <svg
               className="h-5 w-5 text-white"
               viewBox="0 0 24 24"
@@ -189,12 +189,11 @@ export function Header() {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
+              <path d="M4 21V10.5a8 8 0 0 1 16 0V21" />
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4" />
             </svg>
           </div>
-          <span className="hidden text-lg font-bold text-gray-900 sm:block">CampusVerse</span>
+          <span className="hidden font-display text-lg font-semibold tracking-tight text-gray-950 sm:block">CampusVerse</span>
         </Link>
 
         {/* Center nav */}
@@ -251,12 +250,12 @@ export function Header() {
             <>
               <Link
                 to="/notifications"
-                className="relative inline-flex items-center justify-center rounded-full p-2.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600"
+                className="relative inline-flex items-center justify-center rounded-md p-2.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-800"
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1.5 text-[10px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-400 px-1.5 text-[10px] font-bold text-primary-950">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
@@ -277,12 +276,12 @@ export function Header() {
                       focusMenuEdge(accountMenuRef.current, edge)
                     }
                   }}
-                  className="flex items-center gap-1.5 rounded-full p-1 pr-2 transition-colors hover:bg-gray-100"
+                  className="flex items-center gap-1.5 rounded-md p-1 pr-2 transition-colors hover:bg-gray-100"
                   aria-haspopup="menu"
                   aria-expanded={openMenu === 'account'}
                   aria-label="Account menu"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-700 text-sm font-semibold text-white">
                     {initials || 'S'}
                   </span>
                   <ChevronDown
@@ -297,7 +296,7 @@ export function Header() {
                     ref={accountMenuRef}
                     role="menu"
                     onKeyDown={handleMenuKeyDown}
-                    className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl shadow-gray-900/5"
+                    className="absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-gray-200 bg-white p-2 shadow-lg shadow-gray-900/5"
                   >
                     <div className="mb-1 border-b border-gray-100 px-3 py-2.5">
                       <p className="truncate text-sm font-semibold text-gray-900">{user.displayName}</p>
@@ -322,7 +321,7 @@ export function Header() {
                           setOpenMenu(null)
                           logout()
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                       >
                         <LogOut className="h-4 w-4" />
                         Sign out
@@ -345,7 +344,7 @@ export function Header() {
 
           {/* Mobile hamburger */}
           <button
-            className="inline-flex items-center justify-center rounded-full p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
+            className="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -358,10 +357,10 @@ export function Header() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div id="mobile-menu" className="lg:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-4">
+        <div id="mobile-menu" className="border-t border-gray-200 bg-paper px-4 pb-6 pt-4 lg:hidden">
           {user && (
-            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-gray-50 p-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white">
+            <div className="mb-4 flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-700 text-sm font-semibold text-white">
                 {initials || 'S'}
               </span>
               <div className="min-w-0">
@@ -375,7 +374,7 @@ export function Header() {
             {user ? (
               <>
                 <MobileLink href="/dashboard" label="Dashboard" icon={LayoutDashboard} active={location.pathname === '/dashboard'} />
-                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Clubs</p>
+                <p className="px-3 pb-1 pt-3 text-xs font-medium text-gray-500">Clubs</p>
                 {clubLinks.map((link) => (
                   <MobileLink key={link.href} {...link} active={isActive(link.href)} />
                 ))}
@@ -383,11 +382,11 @@ export function Header() {
                 {user.collegeAdmin && (
                   <MobileLink href="/admin" label="Admin dashboard" icon={ShieldCheck} active={isActive('/admin')} />
                 )}
-                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Community</p>
+                <p className="px-3 pb-1 pt-3 text-xs font-medium text-gray-500">Community</p>
                 {communityLinks.map((link) => (
                   <MobileLink key={link.href} {...link} active={isActive(link.href)} />
                 ))}
-                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">Club operations</p>
+                <p className="px-3 pb-1 pt-3 text-xs font-medium text-gray-500">Club operations</p>
                 {operationsLinks.map((link) => (
                   <MobileLink key={link.href} {...link} active={isActive(link.href)} />
                 ))}
@@ -406,7 +405,7 @@ export function Header() {
             )}
           </div>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-gray-100 pt-4">
+          <div className="mt-4 flex flex-col gap-2 border-t border-gray-200 pt-4">
             {user ? (
               <>
                 <Link
@@ -416,7 +415,7 @@ export function Header() {
                 >
                   <span>Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-bold text-white">
+                    <span className="rounded-full bg-accent-400 px-2 py-0.5 text-xs font-bold text-primary-950">
                       {unreadCount}
                     </span>
                   )}
@@ -503,14 +502,14 @@ function NavDropdown({
           role="menu"
           onKeyDown={handleMenuKeyDown}
           aria-label={group.label}
-          className="absolute left-0 top-full z-50 mt-2 w-60 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl shadow-gray-900/5"
+          className="absolute left-0 top-full z-50 mt-2 w-60 rounded-lg border border-gray-200 bg-white p-2 shadow-lg shadow-gray-900/5"
         >
           {group.items.map((item) => (
             <Link
               key={item.href}
               to={item.href}
               role="menuitem"
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-primary-50 hover:text-primary-800"
             >
               <item.icon className="h-4 w-4 text-gray-400" />
               {item.label}
@@ -537,12 +536,12 @@ function AccountLink({
     <Link
       to={href}
       role="menuitem"
-      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+      className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
     >
       <Icon className="h-4 w-4 text-gray-400" />
       <span className="flex-1">{label}</span>
       {badge ? (
-        <span className="rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">{badge}</span>
+        <span className="rounded-full bg-accent-400 px-2 py-0.5 text-[10px] font-bold text-primary-950">{badge}</span>
       ) : null}
     </Link>
   )
@@ -594,8 +593,8 @@ function MobileLink({
   return (
     <Link
       to={href}
-      className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-        active ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-50'
+      className={`flex items-center gap-3 rounded-md px-4 py-2.5 text-sm font-medium transition-colors ${
+        active ? 'bg-primary-50 text-primary-800' : 'text-gray-600 hover:bg-gray-100'
       }`}
     >
       <Icon className="h-4 w-4" />

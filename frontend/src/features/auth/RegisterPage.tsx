@@ -81,24 +81,23 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4 py-12 bg-gray-50/50">
+    <div className="flex min-h-[calc(100vh-120px)] items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2.5 font-bold text-2xl text-gray-900 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-700">
               <svg className="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
+                <path d="M4 21V10.5a8 8 0 0 1 16 0V21" />
+                <path d="M9 21v-4a3 3 0 0 1 6 0v4" />
               </svg>
             </div>
-            <span>CampusVerse</span>
+            <span className="font-display font-semibold tracking-tight">CampusVerse</span>
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">Create your account</h1>
+          <h1 className="text-3xl text-gray-950">Create your account</h1>
           <p className="text-gray-500 mt-2">Join your campus community today</p>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-xl shadow-gray-200/50">
+        <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-sm shadow-gray-900/5">
           {error && (
             <div className="mb-6 flex items-center gap-2 p-4 rounded-lg bg-red-50 text-red-700 text-sm">
               <AlertCircle className="h-5 w-5 flex-shrink-0" />
@@ -112,7 +111,7 @@ export function RegisterPage() {
                 Full Name
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <User className="absolute left-3 top-1/2 -trangray-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   {...register('displayName')}
                   id="displayName"
@@ -133,7 +132,7 @@ export function RegisterPage() {
                 Email address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -trangray-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   {...register('email')}
                   id="email"
@@ -154,7 +153,7 @@ export function RegisterPage() {
                 College
               </label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Building2 className="absolute left-3 top-1/2 -trangray-y-1/2 h-5 w-5 text-gray-400" />
                 <select
                   {...register('collegeSlug')}
                   id="collegeSlug"
@@ -179,7 +178,7 @@ export function RegisterPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -trangray-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   {...register('password')}
                   id="password"
@@ -192,7 +191,7 @@ export function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -trangray-y-1/2 text-gray-400 hover:text-gray-600"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -208,7 +207,7 @@ export function RegisterPage() {
                 Confirm Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3 top-1/2 -trangray-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   {...register('confirmPassword')}
                   id="confirmPassword"
@@ -235,7 +234,7 @@ export function RegisterPage() {
 
           <p className="mt-6 text-center text-sm text-gray-600">
             Already have an account?{' '}
-            <Link to="/login" className="font-medium text-primary-600 hover:text-primary-500">
+            <Link to="/login" className="font-semibold text-primary-800 hover:text-primary-900">
               Sign in
             </Link>
           </p>

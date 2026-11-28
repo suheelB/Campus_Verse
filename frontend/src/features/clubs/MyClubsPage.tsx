@@ -21,7 +21,7 @@ export function MyClubsPage() {
 
   return <div className="mx-auto max-w-5xl space-y-9">
     <header>
-      <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Your campus life</p>
+      <p className="eyebrow">Your campus life</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight">My clubs</h1>
       <p className="mt-2 text-gray-600">Your memberships, applications, and club requests.</p>
     </header>

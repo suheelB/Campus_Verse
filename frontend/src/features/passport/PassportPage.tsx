@@ -78,8 +78,8 @@ export function PassportPage() {
     <div className="mx-auto max-w-6xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">
-            P2 · Student recognition
+          <p className="eyebrow">
+            Student recognition
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">
             Contribution passport
@@ -94,11 +94,7 @@ export function PassportPage() {
         </span>
       </header>
 
-      <section className="relative overflow-hidden rounded-3xl bg-primary-900 p-6 text-white sm:p-8">
-        <div
-          className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-primary-500/25 blur-3xl"
-          aria-hidden
-        />
+      <section className="relative overflow-hidden rounded-xl bg-primary-900 p-6 text-white sm:p-8">
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold tracking-wide ring-1 ring-white/20">
@@ -106,7 +102,7 @@ export function PassportPage() {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-medium text-primary-200">{passport.data.collegeName}</p>
-              <h2 className="mt-1 truncate text-2xl font-semibold">{passport.data.displayName}</h2>
+              <h2 className="mt-1 break-words text-2xl font-semibold">{passport.data.displayName}</h2>
               <p className="mt-1 truncate text-sm text-primary-200">{passport.data.email}</p>
             </div>
           </div>

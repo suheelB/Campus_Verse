@@ -102,7 +102,7 @@ export function TasksPage() {
     <div className="mx-auto max-w-7xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Get things done</p>
+          <p className="eyebrow">Get things done</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Task board</h1>
           <p className="mt-2 max-w-2xl text-gray-600">
             Club officers assign work, volunteers move it forward, and everyone can see what is left.
@@ -258,7 +258,7 @@ export function TasksPage() {
                     <span className={`badge ${PRIORITY_STYLES[task.priority]}`}>{task.priority}</span>
                     <span className="badge-primary">{task.clubName || 'College-wide'}</span>
                     {task.partnerClubs.map((partner) => (
-                      <span key={partner.clubId} className="badge bg-indigo-100 text-indigo-800">
+                      <span key={partner.clubId} className="badge bg-primary-100 text-primary-800">
                         with {partner.clubName}
                       </span>
                     ))}

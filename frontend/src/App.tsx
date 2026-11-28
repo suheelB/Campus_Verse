@@ -15,7 +15,7 @@
  */
 
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
 import { LandingPage } from '@/features/auth/LandingPage'
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext'
@@ -174,11 +174,15 @@ function PublicRoute({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  // The landing page owns full-bleed sections; every other route lives in the page gutter.
+  const isLanding = pathname === '/'
+
   return (
     <AuthProvider>
-      <div className="min-h-screen flex flex-col">
+      <div className="flex min-h-screen flex-col">
         <Header />
-        <main className="flex-1 w-full">
+        <main className={`w-full flex-1 ${isLanding ? '' : 'px-4 py-6 sm:px-6 lg:px-8'}`}>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/health" element={<HealthPage />} />

@@ -18,7 +18,7 @@ export function OperationsPage({
     <div className="mx-auto max-w-7xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">{eyebrow}</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{title}</h1>
           <p className="mt-2 max-w-2xl text-gray-600">{description}</p>
         </div>

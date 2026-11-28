@@ -110,7 +110,7 @@ export function VolunteerPage() {
     <div className="mx-auto max-w-7xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Serve your campus</p>
+          <p className="eyebrow">Serve your campus</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Volunteer board</h1>
           <p className="mt-2 max-w-2xl text-gray-600">
             Find causes that need your time, or rally volunteers for your club. Every opportunity is posted by a campus club or college administrator.

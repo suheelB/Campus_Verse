@@ -1,45 +1,38 @@
-import { Link } from 'react-router-dom';
-import { GeometricShapes } from './GeometricShapes';
+import { Link } from 'react-router-dom'
+import { CampusBoard } from './CampusBoard'
 
 export function HeroSection() {
   return (
-    <section className="relative w-full overflow-hidden bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center min-h-[calc(100vh-80px)] py-12 lg:py-0">
-          {/* Left side — Copy */}
-          <div className="max-w-xl">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 leading-[1.1]">
-              Planning your{' '}
-              <span className="text-primary-600">campus life</span>{' '}
-              has never been so easy
-            </h1>
-            <p className="mt-6 text-lg text-gray-500 leading-relaxed max-w-md">
-              It doesn't matter if you need a club meeting, a hackathon, or
-              a cultural fest. CampusVerse has everything your campus needs,
-              no matter how big it is.
-            </p>
-            <div className="mt-10 flex flex-col sm:flex-row items-center gap-4">
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center rounded-full bg-accent-500 text-white text-base font-semibold px-8 py-3.5 border-2 border-gray-900 hover:bg-accent-600 hover:shadow-xl hover:shadow-accent-500/20 transition-all duration-300"
-              >
-                Get Started
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center rounded-full border-2 border-gray-300 text-gray-700 text-base font-semibold px-8 py-3 hover:border-gray-900 hover:text-gray-900 transition-all duration-300"
-              >
-                Sign In
-              </Link>
-            </div>
+    <section className="border-b border-gray-200 bg-paper">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:py-20">
+        <div className="max-w-xl">
+          <h1 className="text-[2.6rem] leading-[1.02] text-gray-950 sm:text-6xl lg:text-[4rem]">
+            Campus life,
+            <br />
+            in one place.
+          </h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-gray-600">
+            Find the clubs worth your Tuesday nights, put an event on the calendar in one
+            click, and keep the bookings, budgets, and records your officers actually need.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link to="/register" className="btn-primary px-6 py-3">
+              Create an account
+            </Link>
+            <Link
+              to="/login"
+              className="text-sm font-semibold text-primary-800 underline decoration-accent-400 decoration-2 underline-offset-4 hover:text-primary-900"
+            >
+              Sign in to your campus
+            </Link>
           </div>
-
-          {/* Right side — Geometric illustration */}
-          <div className="relative hidden lg:block">
-            <GeometricShapes />
-          </div>
+          <p className="mt-8 border-t border-gray-200 pt-4 text-sm text-gray-500">
+            Built for one college at a time — your community, your records.
+          </p>
         </div>
+
+        <CampusBoard />
       </div>
     </section>
-  );
+  )
 }

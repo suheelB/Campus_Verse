@@ -144,15 +144,13 @@ export function EventsPage() {
   const events: EventDto[] = eventsQuery.data?.content || []
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       {/* Header section */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-indigo-600" />
-            Campus Events & Workshops
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="eyebrow">What&rsquo;s on</p>
+          <h1 className="mt-2 text-3xl text-gray-950">Campus events</h1>
+          <p className="mt-2 max-w-2xl text-gray-600">
             Discover upcoming activities, register for workshops, and track your attendance.
           </p>
         </div>
@@ -160,21 +158,21 @@ export function EventsPage() {
         {canCreate && (
           <button
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-colors"
+            className="btn-primary gap-2"
           >
             <Plus className="w-4 h-4" />
-            Host an Event
+            Host an event
           </button>
         )}
-      </div>
+      </header>
 
       {/* Global Notice */}
       {notice && (
-        <div className="p-4 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-lg flex items-center justify-between text-sm">
+        <div className="p-4 bg-primary-50 border border-primary-200 text-primary-900 rounded-lg flex items-center justify-between text-sm">
           <span>{notice}</span>
           <button
             onClick={() => setNotice('')}
-            className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+            className="text-xs font-semibold text-primary-700 hover:text-primary-900"
           >
             Dismiss
           </button>
@@ -182,15 +180,15 @@ export function EventsPage() {
       )}
 
       {/* Filters Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
           <input
             type="text"
             placeholder="Search events by title..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
           />
         </div>
 
@@ -198,7 +196,7 @@ export function EventsPage() {
           <select
             value={selectedClub}
             onChange={(e) => setSelectedClub(e.target.value)}
-            className="text-sm rounded-lg border border-slate-300 px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="text-sm rounded-lg border border-gray-300 px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="">All Host Clubs</option>
             {activeClubs.map((c) => (
@@ -208,14 +206,14 @@ export function EventsPage() {
             ))}
           </select>
 
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-medium">
+          <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-xs font-medium">
             <button
               type="button"
               onClick={() => setUpcomingOnly(true)}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 upcomingOnly === true
-                  ? 'bg-white text-indigo-700 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-primary-700 shadow-xs font-semibold'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Upcoming
@@ -225,8 +223,8 @@ export function EventsPage() {
               onClick={() => setUpcomingOnly(false)}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 upcomingOnly === false
-                  ? 'bg-white text-indigo-700 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-primary-700 shadow-xs font-semibold'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Past
@@ -236,8 +234,8 @@ export function EventsPage() {
               onClick={() => setUpcomingOnly(undefined)}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 upcomingOnly === undefined
-                  ? 'bg-white text-indigo-700 shadow-xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-primary-700 shadow-xs font-semibold'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               All
@@ -248,14 +246,14 @@ export function EventsPage() {
 
       {/* Events Grid */}
       {eventsQuery.isLoading ? (
-        <div className="py-16 text-center text-slate-500 flex flex-col items-center gap-2">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <div className="py-16 text-center text-gray-500 flex flex-col items-center gap-2">
+          <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
           <p className="text-sm">Loading events...</p>
         </div>
       ) : events.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-          <Calendar className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">No events found</h3>
+        <div className="bg-white rounded-xl border border-dashed border-gray-300 p-12 text-center text-gray-500">
+          <Calendar className="w-12 h-12 mx-auto text-gray-300 mb-3" />
+          <h3 className="text-base font-semibold text-gray-800">No events found</h3>
           <p className="text-sm mt-1 max-w-sm mx-auto">
             {search
               ? 'Try modifying your search or filters.'
@@ -272,11 +270,11 @@ export function EventsPage() {
             return (
               <div
                 key={event.id}
-                className="bg-white rounded-xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
+                className="bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden"
               >
                 <div className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
                       {event.clubName}
                     </span>
 
@@ -291,23 +289,23 @@ export function EventsPage() {
                       </span>
                     )}
                     {event.userRegistrationStatus === 'ATTENDED' && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
                         <UserCheck className="w-3.5 h-3.5" /> Attended
                       </span>
                     )}
                   </div>
 
                   <Link to={`/events/${event.id}`}>
-                    <h3 className="text-lg font-semibold text-slate-900 hover:text-indigo-600 transition-colors line-clamp-1">
+                    <h3 className="text-lg font-semibold text-gray-900 hover:text-primary-600 transition-colors line-clamp-1">
                       {event.title}
                     </h3>
                   </Link>
 
-                  <p className="text-xs text-slate-600 line-clamp-2">{event.description}</p>
+                  <p className="text-xs text-gray-600 line-clamp-2">{event.description}</p>
 
-                  <div className="space-y-1.5 text-xs text-slate-500 pt-2 border-t border-slate-100">
+                  <div className="space-y-1.5 text-xs text-gray-500 pt-2 border-t border-gray-100">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-gray-400" />
                       <span>
                         {startDate.toLocaleDateString(undefined, {
                           month: 'short',
@@ -328,13 +326,13 @@ export function EventsPage() {
 
                     {event.venue && (
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                        <MapPin className="w-3.5 h-3.5 text-gray-400" />
                         <span className="truncate">{event.venue}</span>
                       </div>
                     )}
 
                     <div className="flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-slate-400" />
+                      <Users className="w-3.5 h-3.5 text-gray-400" />
                       <span>
                         {event.registeredCount}{' '}
                         {event.capacity != null ? `/ ${event.capacity} registered` : 'registered'}
@@ -345,17 +343,17 @@ export function EventsPage() {
                 </div>
 
                 {/* Footer action bar */}
-                <div className="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="bg-gray-50 px-5 py-3 border-t border-gray-100 flex items-center justify-between">
                   <Link
                     to={`/events/${event.id}`}
-                    className="text-xs font-medium text-slate-600 hover:text-indigo-600 flex items-center gap-1"
+                    className="text-xs font-medium text-gray-600 hover:text-primary-600 flex items-center gap-1"
                   >
                     Details <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
 
                   <div>
                     {event.userRegistrationStatus === 'ATTENDED' ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700">
                         <UserCheck className="w-3.5 h-3.5" /> Checked in
                       </span>
                     ) : event.isUserRegistered ? (
@@ -373,7 +371,7 @@ export function EventsPage() {
                         className={`text-xs px-3 py-1.5 font-medium rounded-lg text-white shadow-xs transition-colors ${
                           isFull
                             ? 'bg-amber-600 hover:bg-amber-700'
-                            : 'bg-indigo-600 hover:bg-indigo-700'
+                            : 'bg-primary-600 hover:bg-primary-700'
                         }`}
                       >
                         {isFull ? 'Join Waitlist' : 'Register Now'}
@@ -392,10 +390,10 @@ export function EventsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b pb-3">
-              <h2 className="text-lg font-bold text-slate-900">Host New Event</h2>
+              <h2 className="text-lg font-bold text-gray-900">Host New Event</h2>
               <button
                 onClick={() => setShowCreate(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-semibold"
+                className="text-gray-400 hover:text-gray-600 text-sm font-semibold"
               >
                 ✕
               </button>
@@ -403,13 +401,13 @@ export function EventsPage() {
 
             <form onSubmit={handleCreateSubmit} className="space-y-4 text-sm">
               <div>
-                <label htmlFor="event-host-club" className="block font-medium text-slate-700 mb-1">Host Club *</label>
+                <label htmlFor="event-host-club" className="block font-medium text-gray-700 mb-1">Host Club *</label>
                 <select
                   id="event-host-club"
                   required
                   value={createClubId}
                   onChange={(e) => setCreateClubId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="">Select Club</option>
                   {hostClubs.map((c) => (
@@ -421,7 +419,7 @@ export function EventsPage() {
               </div>
 
               <div>
-                <label htmlFor="event-title" className="block font-medium text-slate-700 mb-1">Event Title *</label>
+                <label htmlFor="event-title" className="block font-medium text-gray-700 mb-1">Event Title *</label>
                 <input
                   id="event-title"
                   type="text"
@@ -429,12 +427,12 @@ export function EventsPage() {
                   value={createTitle}
                   onChange={(e) => setCreateTitle(e.target.value)}
                   placeholder="e.g. AI & Robotics Hackathon"
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="event-description" className="block font-medium text-slate-700 mb-1">Description *</label>
+                <label htmlFor="event-description" className="block font-medium text-gray-700 mb-1">Description *</label>
                 <textarea
                   id="event-description"
                   required
@@ -442,49 +440,49 @@ export function EventsPage() {
                   value={createDescription}
                   onChange={(e) => setCreateDescription(e.target.value)}
                   placeholder="What will attendees learn, build, or experience?"
-                  className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="event-starts-at" className="block font-medium text-slate-700 mb-1">Starts At *</label>
+                  <label htmlFor="event-starts-at" className="block font-medium text-gray-700 mb-1">Starts At *</label>
                   <input
                     id="event-starts-at"
                     type="datetime-local"
                     required
                     value={createStartsAt}
                     onChange={(e) => setCreateStartsAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
                 <div>
-                  <label htmlFor="event-ends-at" className="block font-medium text-slate-700 mb-1">Ends At *</label>
+                  <label htmlFor="event-ends-at" className="block font-medium text-gray-700 mb-1">Ends At *</label>
                   <input
                     id="event-ends-at"
                     type="datetime-local"
                     required
                     value={createEndsAt}
                     onChange={(e) => setCreateEndsAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="event-venue" className="block font-medium text-slate-700 mb-1">Venue / Location</label>
+                  <label htmlFor="event-venue" className="block font-medium text-gray-700 mb-1">Venue / Location</label>
                   <input
                     id="event-venue"
                     type="text"
                     value={createVenue}
                     onChange={(e) => setCreateVenue(e.target.value)}
                     placeholder="e.g. Auditorium Hall B / Zoom link"
-                    className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
                 <div>
-                  <label htmlFor="event-capacity" className="block font-medium text-slate-700 mb-1">Capacity Limit</label>
+                  <label htmlFor="event-capacity" className="block font-medium text-gray-700 mb-1">Capacity Limit</label>
                   <input
                     id="event-capacity"
                     type="number"
@@ -492,7 +490,7 @@ export function EventsPage() {
                     value={createCapacity}
                     onChange={(e) => setCreateCapacity(e.target.value)}
                     placeholder="Leave empty for unlimited"
-                    className="w-full rounded-lg border border-slate-300 p-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -503,9 +501,9 @@ export function EventsPage() {
                   id="pubNow"
                   checked={createPublishNow}
                   onChange={(e) => setCreatePublishNow(e.target.checked)}
-                  className="rounded text-indigo-600 focus:ring-indigo-500"
+                  className="rounded text-primary-600 focus:ring-primary-500"
                 />
-                <label htmlFor="pubNow" className="text-slate-700 text-xs">
+                <label htmlFor="pubNow" className="text-gray-700 text-xs">
                   Publish immediately. College administrators can do this; officers still submit a proposal for approval.
                 </label>
               </div>
@@ -514,14 +512,14 @@ export function EventsPage() {
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-600 hover:bg-slate-50 text-sm"
+                  className="px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-50 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createEventMutation.isPending}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium flex items-center gap-2"
+                  className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium flex items-center gap-2"
                 >
                   {createEventMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   Submit Event

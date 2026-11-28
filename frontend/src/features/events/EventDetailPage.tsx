@@ -103,8 +103,8 @@ export function EventDetailPage() {
 
   if (eventQuery.isLoading) {
     return (
-      <div className="py-24 text-center text-slate-500 flex flex-col items-center gap-2">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+      <div className="py-24 text-center text-gray-500 flex flex-col items-center gap-2">
+        <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
         <p className="text-sm">Loading event details...</p>
       </div>
     )
@@ -114,9 +114,9 @@ export function EventDetailPage() {
     return (
       <div className="bg-white rounded-xl p-8 border text-center space-y-3">
         <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-        <h2 className="text-lg font-bold text-slate-800">Event Not Found</h2>
-        <p className="text-sm text-slate-600">The event could not be found or you do not have permission to view it.</p>
-        <Link to="/events" className="inline-flex items-center gap-1 text-sm text-indigo-600 font-medium">
+        <h2 className="text-lg font-bold text-gray-800">Event Not Found</h2>
+        <p className="text-sm text-gray-600">The event could not be found or you do not have permission to view it.</p>
+        <Link to="/events" className="inline-flex items-center gap-1 text-sm text-primary-600 font-medium">
           <ArrowLeft className="w-4 h-4" /> Back to Events
         </Link>
       </div>
@@ -130,31 +130,31 @@ export function EventDetailPage() {
     event.capacity != null ? Math.min(100, Math.round((event.registeredCount / event.capacity) * 100)) : 0
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="space-y-6 max-w-5xl mx-auto">
       {/* Back button */}
       <div>
         <Link
           to="/events"
-          className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+          className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to All Events
         </Link>
       </div>
 
       {notice && (
-        <div className="p-4 bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-lg flex items-center justify-between text-sm">
+        <div className="p-4 bg-primary-50 border border-primary-200 text-primary-900 rounded-lg flex items-center justify-between text-sm">
           <span>{notice}</span>
-          <button onClick={() => setNotice('')} className="text-xs font-semibold text-indigo-700 hover:text-indigo-900">
+          <button onClick={() => setNotice('')} className="text-xs font-semibold text-primary-700 hover:text-primary-900">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Main Event Header Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
         <div className="p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-100">
               {event.clubName}
             </span>
 
@@ -173,18 +173,18 @@ export function EventDetailPage() {
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
             {event.title}
           </h1>
 
           {event.partnerClubs.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-              <Handshake className="h-4 w-4 text-indigo-600" />
-              <span className="font-medium text-slate-700">Co-hosted with</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+              <Handshake className="h-4 w-4 text-primary-600" />
+              <span className="font-medium text-gray-700">Co-hosted with</span>
               {event.partnerClubs.map((partner) => (
                 <span
                   key={partner.clubId}
-                  className="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700"
+                  className="rounded-full bg-gray-100 px-2.5 py-0.5 font-semibold text-gray-700"
                 >
                   {partner.clubName}
                 </span>
@@ -192,11 +192,11 @@ export function EventDetailPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-sm">
-            <div className="flex items-start gap-3 text-slate-600">
-              <Calendar className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-gray-100 text-sm">
+            <div className="flex items-start gap-3 text-gray-600">
+              <Calendar className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-gray-900">
                   {startDate.toLocaleDateString(undefined, {
                     weekday: 'short',
                     month: 'long',
@@ -204,28 +204,28 @@ export function EventDetailPage() {
                     year: 'numeric',
                   })}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-gray-500">
                   {startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} -{' '}
                   {endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 text-slate-600">
-              <MapPin className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 text-gray-600">
+              <MapPin className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-slate-900">Location</p>
-                <p className="text-xs text-slate-500">{event.venue || 'Campus venue TBA'}</p>
+                <p className="font-semibold text-gray-900">Location</p>
+                <p className="text-xs text-gray-500">{event.venue || 'Campus venue TBA'}</p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 text-slate-600">
-              <Users className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 text-gray-600">
+              <Users className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-gray-900">
                   {event.capacity != null ? `${event.registeredCount} / ${event.capacity} Seats` : `${event.registeredCount} Registered`}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-gray-500">
                   {event.waitlistedCount > 0 ? `${event.waitlistedCount} on waitlist` : 'Open enrollment'}
                 </p>
               </div>
@@ -235,15 +235,15 @@ export function EventDetailPage() {
 
         {/* Capacity Progress Bar */}
         {event.capacity != null && (
-          <div className="bg-slate-50 px-8 py-3 border-t border-slate-100">
-            <div className="flex justify-between text-xs text-slate-600 mb-1 font-medium">
+          <div className="bg-gray-50 px-8 py-3 border-t border-gray-100">
+            <div className="flex justify-between text-xs text-gray-600 mb-1 font-medium">
               <span>Registration Capacity</span>
               <span>{capacityPercent}% filled</span>
             </div>
-            <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
               <div
                 className={`h-2 rounded-full transition-all ${
-                  capacityPercent >= 100 ? 'bg-amber-500' : 'bg-indigo-600'
+                  capacityPercent >= 100 ? 'bg-amber-500' : 'bg-primary-600'
                 }`}
                 style={{ width: `${capacityPercent}%` }}
               />
@@ -255,13 +255,13 @@ export function EventDetailPage() {
       {/* Two Column Layout: Description & Registration Action */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-xs space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">About this Event</h2>
-            <div className="prose prose-sm text-slate-700 whitespace-pre-line leading-relaxed">
+          <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-gray-900">About this Event</h2>
+            <div className="prose prose-sm text-gray-700 whitespace-pre-line leading-relaxed">
               {event.description}
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
               <span>Organized by {event.createdByName}</span>
               <span>Created on {new Date(event.createdAt).toLocaleDateString()}</span>
             </div>
@@ -269,10 +269,10 @@ export function EventDetailPage() {
 
           {/* Organizer Admin / Officer Tools */}
           {canOrganize && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
+            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-indigo-600" />
+                <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-primary-600" />
                   Organizer Control Panel
                 </h3>
 
@@ -286,7 +286,7 @@ export function EventDetailPage() {
 
                   <button
                     onClick={() => setShowReport(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition-colors"
                   >
                     <BarChart2 className="w-3.5 h-3.5" /> Turnout Report
                   </button>
@@ -298,7 +298,7 @@ export function EventDetailPage() {
                   <button
                     onClick={() => approveMutation.mutate()}
                     disabled={approveMutation.isPending}
-                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-lg"
+                    className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium rounded-lg"
                   >
                     Approve event
                   </button>
@@ -324,13 +324,13 @@ export function EventDetailPage() {
 
               {/* Registrations List Table */}
               <div className="space-y-2 pt-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
                   Registered Participants ({registrationsQuery.data?.length || 0})
                 </h4>
 
                 <div className="overflow-x-auto max-h-64 border rounded-lg">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 border-b">
+                    <thead className="bg-gray-50 text-gray-600 border-b">
                       <tr>
                         <th className="p-2.5">Name</th>
                         <th className="p-2.5">Email</th>
@@ -338,27 +338,27 @@ export function EventDetailPage() {
                         <th className="p-2.5">Registered</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-gray-100">
                       {(registrationsQuery.data || []).map((r: EventRegistrationDto) => (
-                        <tr key={r.id} className="hover:bg-slate-50/50">
-                          <td className="p-2.5 font-medium text-slate-800">{r.userDisplayName}</td>
-                          <td className="p-2.5 text-slate-500">{r.userEmail}</td>
+                        <tr key={r.id} className="hover:bg-gray-50/50">
+                          <td className="p-2.5 font-medium text-gray-800">{r.userDisplayName}</td>
+                          <td className="p-2.5 text-gray-500">{r.userEmail}</td>
                           <td className="p-2.5">
                             <span
                               className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${
                                 r.status === 'ATTENDED'
-                                  ? 'bg-blue-50 text-blue-700'
+                                  ? 'bg-primary-50 text-primary-700'
                                   : r.status === 'WAITLISTED'
                                   ? 'bg-amber-50 text-amber-700'
                                   : r.status === 'REGISTERED'
                                   ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-slate-100 text-slate-600'
+                                  : 'bg-gray-100 text-gray-600'
                               }`}
                             >
                               {r.status} {r.waitlistPosition ? `#${r.waitlistPosition}` : ''}
                             </span>
                           </td>
-                          <td className="p-2.5 text-slate-400">
+                          <td className="p-2.5 text-gray-400">
                             {new Date(r.registeredAt).toLocaleDateString()}
                           </td>
                         </tr>
@@ -373,8 +373,8 @@ export function EventDetailPage() {
 
         {/* Right Column: Registration Card */}
         <div className="space-y-4">
-          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4 sticky top-6">
-            <h3 className="text-base font-bold text-slate-900">Registration Status</h3>
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-xs space-y-4 sticky top-6">
+            <h3 className="text-base font-bold text-gray-900">Registration Status</h3>
 
             {event.userRegistrationStatus === 'REGISTERED' && (
               <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-xs space-y-2">
@@ -409,9 +409,9 @@ export function EventDetailPage() {
             )}
 
             {event.userRegistrationStatus === 'ATTENDED' && (
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 text-xs space-y-2">
+              <div className="p-4 bg-primary-50 border border-primary-200 rounded-lg text-primary-900 text-xs space-y-2">
                 <div className="flex items-center gap-2 font-bold text-sm">
-                  <UserCheck className="w-4 h-4 text-blue-600" /> Attended
+                  <UserCheck className="w-4 h-4 text-primary-600" /> Attended
                 </div>
                 <p>Your attendance has been recorded for this event. Thank you for participating!</p>
               </div>
@@ -419,7 +419,7 @@ export function EventDetailPage() {
 
             {!event.isUserRegistered && (
               <div className="space-y-3">
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-gray-600">
                   {isFull
                     ? 'All seats are currently filled. Joining the waitlist gives you priority when registered students cancel.'
                     : 'Reserve your spot now. Registration is free for all enrolled college students.'}
@@ -430,10 +430,10 @@ export function EventDetailPage() {
                   disabled={registerMutation.isPending || event.status !== 'PUBLISHED'}
                   className={`w-full py-2.5 px-4 rounded-xl text-white font-semibold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 ${
                     event.status !== 'PUBLISHED'
-                      ? 'bg-slate-400 cursor-not-allowed'
+                      ? 'bg-gray-400 cursor-not-allowed'
                       : isFull
                       ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-indigo-600 hover:bg-indigo-700'
+                      : 'bg-primary-600 hover:bg-primary-700'
                   }`}
                 >
                   {registerMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -465,22 +465,22 @@ export function EventDetailPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-base font-bold text-slate-900">Attendance & Turnout Report</h3>
-              <button onClick={() => setShowReport(false)} className="text-slate-400 hover:text-slate-600 text-sm">
+              <h3 className="text-base font-bold text-gray-900">Attendance & Turnout Report</h3>
+              <button onClick={() => setShowReport(false)} className="text-gray-400 hover:text-gray-600 text-sm">
                 ✕
               </button>
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="p-3 bg-slate-50 rounded-lg space-y-1">
-                <p className="font-semibold text-slate-800">{reportQuery.data.eventTitle}</p>
-                <p className="text-xs text-slate-500">Official Turnout Summary</p>
+              <div className="p-3 bg-gray-50 rounded-lg space-y-1">
+                <p className="font-semibold text-gray-800">{reportQuery.data.eventTitle}</p>
+                <p className="text-xs text-gray-500">Official Turnout Summary</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="p-3 bg-indigo-50 border border-indigo-100 rounded-lg">
-                  <p className="text-xs text-indigo-700 font-medium">Total Registered</p>
-                  <p className="text-xl font-bold text-indigo-900">{reportQuery.data.totalRegistered}</p>
+                <div className="p-3 bg-primary-50 border border-primary-100 rounded-lg">
+                  <p className="text-xs text-primary-700 font-medium">Total Registered</p>
+                  <p className="text-xl font-bold text-primary-900">{reportQuery.data.totalRegistered}</p>
                 </div>
                 <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-lg">
                   <p className="text-xs text-emerald-700 font-medium">Attended (Checked In)</p>
@@ -500,7 +500,7 @@ export function EventDetailPage() {
             <div className="pt-3 border-t flex justify-end">
               <button
                 onClick={() => setShowReport(false)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg"
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg"
               >
                 Close
               </button>
@@ -566,26 +566,26 @@ function EventPartners({ eventId, hostManager }: { eventId: string; hostManager:
   const activePartners = partners.data ?? []
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+    <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-4 space-y-3">
       <button
         type="button"
         className="flex w-full items-center justify-between text-left"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <Handshake className="h-4 w-4 text-indigo-600" />
+        <span className="flex items-center gap-2 text-sm font-bold text-gray-900">
+          <Handshake className="h-4 w-4 text-primary-600" />
           Cross-club collaboration
           {activePartners.length > 0 && (
-            <span className="text-xs font-semibold text-slate-500">({activePartners.length})</span>
+            <span className="text-xs font-semibold text-gray-500">({activePartners.length})</span>
           )}
         </span>
-        <span className="text-xs font-medium text-indigo-600">{open ? 'Hide' : 'Manage'}</span>
+        <span className="text-xs font-medium text-primary-600">{open ? 'Hide' : 'Manage'}</span>
       </button>
 
-      {notice && <p role="status" className="text-xs text-slate-700">{notice}</p>}
+      {notice && <p role="status" className="text-xs text-gray-700">{notice}</p>}
 
       {activePartners.length === 0 && !open && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-gray-500">
           {hostManager
             ? 'Invite another club to co-host this event and share registrations and check-in.'
             : 'No partner clubs have joined yet.'}
@@ -594,12 +594,12 @@ function EventPartners({ eventId, hostManager }: { eventId: string; hostManager:
 
       {open && (
         <div className="space-y-3">
-          <ul className="divide-y divide-slate-200">
+          <ul className="divide-y divide-gray-200">
             {activePartners.map((partner) => (
               <li key={partner.collaborationId} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">{partner.clubName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-gray-800">{partner.clubName}</p>
+                  <p className="text-xs text-gray-500">
                     {partner.status === 'ACCEPTED' ? 'Accepted — shares event operations' : 'Invitation pending'}
                   </p>
                 </div>
@@ -627,14 +627,14 @@ function EventPartners({ eventId, hostManager }: { eventId: string; hostManager:
               </li>
             ))}
             {activePartners.length === 0 && (
-              <li className="py-2 text-xs text-slate-500">No partner clubs yet.</li>
+              <li className="py-2 text-xs text-gray-500">No partner clubs yet.</li>
             )}
           </ul>
 
           {hostManager && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-3">
               <select
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs"
                 value={partnerClubId}
                 onChange={(event) => setPartnerClubId(event.target.value)}
                 aria-label="Partner club"
@@ -645,7 +645,7 @@ function EventPartners({ eventId, hostManager }: { eventId: string; hostManager:
                 ))}
               </select>
               <input
-                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs"
                 placeholder="Note to partner officers (optional)"
                 maxLength={1000}
                 value={message}
@@ -653,7 +653,7 @@ function EventPartners({ eventId, hostManager }: { eventId: string; hostManager:
               />
               <button
                 type="button"
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
                 disabled={!partnerClubId || invite.isPending}
                 onClick={() => invite.mutate()}
               >

@@ -101,7 +101,7 @@ export function HealthPage() {
                   <div className={`p-2 rounded-lg ${
                     check.status === 'healthy' ? 'bg-green-100 text-green-600' :
                     check.status === 'unhealthy' ? 'bg-red-100 text-red-600' :
-                    'bg-blue-100 text-blue-600'
+                    'bg-gray-100 text-gray-500'
                   }`}>
                     <check.icon className="h-5 w-5" />
                   </div>
@@ -112,7 +112,7 @@ export function HealthPage() {
                   <div className={`w-2 h-2 rounded-full ${
                     check.status === 'healthy' ? 'bg-green-500' :
                     check.status === 'unhealthy' ? 'bg-red-500' :
-                    'bg-blue-500'
+                    'bg-gray-400'
                   }`} />
                 </div>
               ))}

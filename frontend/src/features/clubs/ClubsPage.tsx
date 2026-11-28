@@ -40,7 +40,7 @@ export function ClubsPage() {
     <div className="mx-auto max-w-7xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Find your people</p>
+          <p className="eyebrow">Find your people</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Club directory</h1>
           <p className="mt-2 max-w-xl text-gray-600">Explore student communities at your college and apply to join.</p>
         </div>
@@ -87,7 +87,7 @@ export function ClubsPage() {
         <div className="grid gap-3 md:grid-cols-[1fr_15rem]">
           <label className="relative block">
             <span className="sr-only">Search clubs</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -trangray-y-1/2 text-gray-400" aria-hidden="true" />
             <input className="input pl-10" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Search names or descriptions" />
           </label>
           <label>

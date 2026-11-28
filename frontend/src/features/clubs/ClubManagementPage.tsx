@@ -41,7 +41,7 @@ export function ClubManagementPage() {
   const hasOfficerPanels = officerClubs.length > 0 || !!extraAdminClub
 
   return <div className="mx-auto max-w-6xl space-y-10">
-    <header><p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Club tools</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Manage clubs</h1><p className="mt-2 text-gray-600">Review applications and manage members for clubs you manage or administer.</p></header>
+    <header><p className="eyebrow">Club tools</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Manage clubs</h1><p className="mt-2 text-gray-600">Review applications and manage members for clubs you manage or administer.</p></header>
 
     <section>
       <div className="mb-4"><h2 className="text-xl font-semibold">College approval queue</h2><p className="mt-1 text-sm text-gray-600">Club and event requests stay private until a college administrator approves them.</p></div>
@@ -63,7 +63,7 @@ export function ClubManagementPage() {
           {directory.isError && <p role="alert" className="text-sm text-red-700">Couldn’t load the club directory.</p>}
           <label htmlFor="officer-club-search" className="label">Find a club</label>
           <div className="relative mt-2 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -trangray-y-1/2 text-gray-400" />
             <input
               id="officer-club-search"
               className="input pl-9"

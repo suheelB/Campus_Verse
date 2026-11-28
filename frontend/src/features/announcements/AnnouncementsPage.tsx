@@ -80,7 +80,7 @@ export function AnnouncementsPage() {
     <div className="mx-auto max-w-5xl space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary-700">Campus updates</p>
+          <p className="eyebrow">Campus updates</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">Announcements</h1>
           <p className="mt-2 text-gray-600">College and club notices, urgent alerts, and updates.</p>
         </div>
